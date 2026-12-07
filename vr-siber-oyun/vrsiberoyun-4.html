@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oyundaki Yeni Arkadaş | VR Siber Oyun - Ali Caner ALUN</title>
+<meta name="description" content="Senaryo 4: Tanımadığın kişiler ve yapay zekâ riskleri. WebXR destekli 360° VR siber güvenlik farkındalık oyunu.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0e1712">
+<link rel="canonical" href="https://alicaneralun.com.tr/vr-siber-oyun/vrsiberoyun-4.html">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Oyundaki Yeni Arkadaş | VR Siber Oyun">
+<meta property="og:description" content="Senaryo 4: Tanımadığın kişiler ve yapay zekâ riskleri. VR gözlükte veya ekranda oynayın.">
+<meta property="og:url" content="https://alicaneralun.com.tr/vr-siber-oyun/vrsiberoyun-4.html">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;600;800&display=swap">
+<style>
+  /* Layout: full-bleed 360° bedroom; one start card floats over it, then steps aside. */
+  :root {
+    --ink: #0e1712;
+    --panel: rgba(16, 22, 30, 0.9);
+    --line: #344250;
+    --sand: #d9cdb4;
+    --hud: #f2c230;
+    --text: #f2efe4;
+    --muted: #a3aeb8;
+    --display: 'Chakra Petch', 'Arial Narrow', 'Segoe UI', sans-serif;
+    --body: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+    color-scheme: dark;
+  }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { background: var(--ink); color: var(--text); font-family: var(--body); overflow: hidden; }
+  #start {
+    position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+    padding-block: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    background: linear-gradient(180deg, rgba(18,26,34,0.35), rgba(18,26,34,0.86));
+    overflow-y: auto;
+  }
+  .card {
+    width: min(580px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 28px 28px 22px; position: relative; display: grid; gap: 16px; backdrop-filter: blur(6px);
+  }
+  .card::before, .card::after { content: ""; position: absolute; width: 26px; height: 26px; border: 3px solid var(--hud); }
+  .card::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; border-top-left-radius: 14px; }
+  .card::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; border-bottom-right-radius: 14px; }
+  .eyebrow { font-family: var(--display); font-weight: 600; letter-spacing: .12em; font-size: 12px; color: var(--muted); text-transform: uppercase; }
+  .back-link { font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--sand); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; width: fit-content; opacity: .85; transition: opacity .15s ease, color .15s ease; }
+  .back-link:hover { opacity: 1; color: var(--hud); }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(34px, 7vw, 48px); line-height: 1; margin: 0; color: var(--hud); text-wrap: balance; }
+  .lead { margin: 0; font-size: 16px; line-height: 1.55; color: var(--sand); max-width: 62ch; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  button {
+    font: 700 16px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; border-radius: 8px; padding: 14px 18px;
+    cursor: pointer; border: 2px solid var(--hud); background: transparent; color: var(--hud); transition: transform .12s ease;
+  }
+  button.primary { background: var(--hud); color: var(--ink); }
+  button:hover { transform: translateY(-1px); }
+  button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+  button[disabled] { opacity: .4; cursor: not-allowed; transform: none; }
+  #vrStatus { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.5; }
+  details { border-top: 1px solid var(--line); padding-top: 12px; }
+  summary { cursor: pointer; font-family: var(--display); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; color: var(--sand); }
+  details ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px; line-height: 1.5; }
+  details b { color: var(--hud); font-weight: 600; }
+  #ctrl { position: fixed; z-index: 15; display: flex; gap: 8px; top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); }
+  #ctrl button { padding: 10px 12px; font-size: 13px; background: rgba(16,22,30,.78); }
+  #hint { position: fixed; z-index: 15; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-size: 13px; color: var(--sand); background: rgba(16,22,30,.7); padding: 8px 12px; border-radius: 8px; white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+</style>
+
+</head>
+<body>
+<div id="start">
+  <div class="card">
+    <a href="index.html" class="back-link">← Tüm Senaryolar</a>
+    <div class="eyebrow">Senaryo 4 · Tanımadığın kişiler + yapay zekâ</div>
+    <h1>Oyundaki Yeni Arkadaş</h1>
+    <p class="lead">SON ADA'ya geri döndün. Az önce birlikte 3 maç oynadığın biri sana arkadaşlık isteği gönderiyor.</p>
+    <div class="row">
+      <button id="btnVR" class="primary" disabled>VR gözlükte başlat</button>
+      <button id="btnScreen">Ekranda başlat</button>
+    </div>
+    <p id="vrStatus">VR desteği kontrol ediliyor…</p>
+    <details>
+      <summary>Sunucu notları</summary>
+      <ul>
+        <li><b>Süre:</b> Yaklaşık 5 dakika. Bu, sunumun son oyunudur. Bir öğrenci için oturumu 7 dakikayla sınırlayın.</li>
+        <li><b>Oturuş:</b> Öğrenci dönmeyen, tekerleksiz bir sandalyede oturur. Quest'te sınırı "Sabit" moda alın.</li>
+        <li><b>Kontrol:</b> Kumandanın ışınını hedefe tutup tetiğe basın. Ekranda fareyle sürükleyerek bakın, tıklayarak seçin, tekerlekle yakınlaşın.</li>
+        <li><b>Konfor:</b> Oyun öğrenciyi hiç hareket ettirmez. Korkutucu müzik, karanlık sahne ya da tehditkâr bir karakter yoktur.</li>
+        <li><b>Sınıf oylaması:</b> Her mesajda sınıfa "Normal mi, kırmızı bayrak mı?" diye sorun.</li>
+        <li><b>Yön okları:</b> Bir şey görüş alanının dışındaysa altta küçük bir ok çıkar.</li>
+        <li><b>Sınıf oylaması:</b> Seçeneklerde öğrenci seçmeden önce sınıfa el kaldırtın.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<div id="ctrl" hidden>
+  <button type="button" onclick="location.href='index.html'">Senaryolar</button>
+  <button id="btnRestart">Baştan</button>
+  <button id="btnSound">Ses: Açık</button>
+</div>
+<div id="hint" hidden>Sürükleyerek etrafa bak · Tekerlekle yakınlaş</div>
+
+<script src="https://cdn.jsdelivr.net/npm/aframe@1.6.0/dist/aframe-v1.6.0.min.js"></script>
+<script>
+/* ---------- palette ---------- */
+const C = {
+  panel: 'rgba(16,22,30,0.93)', panelSolid: '#10161e', line: '#344250',
+  hud: '#f2c230', text: '#f2efe4', muted: '#a3aeb8', sand: '#d9cdb4',
+  danger: '#e0533d', dangerDim: '#7a2b22', safe: '#4cc38a', link: '#6cb8ff', blue: '#3d7be0', me: '#2f6b4f', them: '#2a3440'
+};
+const F = { disp: "'Chakra Petch', 'Arial Narrow', sans-serif", body: "'Inter', 'Segoe UI', Arial, sans-serif" };
+const P = (deg, y, R = 2.45) => { const r = deg * Math.PI / 180; return { pos: [R * Math.sin(r), y, -R * Math.cos(r)], rot: -deg }; };
+
+/* ---------- tween ---------- */
+const tweens = [];
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const easeBack = p => { const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const linear = p => p;
+function tween(dur, fn, ease = easeOut) { return new Promise(res => tweens.push({ t: 0, dur, fn, ease, res })); }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+AFRAME.registerSystem('tweener', {
+  tick(time, dt) {
+    const step = Math.min(dt || 16, 100);
+    for (let i = tweens.length - 1; i >= 0; i--) {
+      const tw = tweens[i]; tw.t += step; const p = Math.min(1, tw.t / tw.dur);
+      tw.fn(tw.ease(p)); if (p >= 1) { tweens.splice(i, 1); tw.res(); }
+    }
+  }
+});
+
+/* ---------- sound, placed in space ---------- */
+const Sfx = {
+  ctx: null, master: null, on: true,
+  init() {
+    if (this.ctx) { this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = .8;
+    this.master.connect(this.ctx.destination); this.ambient();
+  },
+  out(at) {
+    if (!at) return this.master;
+    const pn = this.ctx.createPanner(); pn.panningModel = 'HRTF'; pn.distanceModel = 'inverse'; pn.refDistance = 1.5; pn.rolloffFactor = .5;
+    if (pn.positionX) { pn.positionX.value = at[0]; pn.positionY.value = at[1]; pn.positionZ.value = at[2]; } else pn.setPosition(...at);
+    pn.connect(this.master); return pn;
+  },
+  tone(freq, dur, { type = 'sine', vol = .15, delay = 0, slide = 0, at = null } = {}) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(this.out(at)); o.start(t); o.stop(t + dur + .05);
+  },
+  noiseBuf(sec) {
+    const b = this.ctx.createBuffer(1, this.ctx.sampleRate * sec, this.ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b;
+  },
+  whoosh({ at = null, vol = .1 } = {}) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    s.buffer = this.noiseBuf(.7); f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(2600, t + .5);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .08); g.gain.exponentialRampToValueAtTime(.0001, t + .6);
+    s.connect(f); f.connect(g); g.connect(this.out(at)); s.start(t); s.stop(t + .7);
+  },
+  ambient() {
+    // quiet room tone and a far-away street, very soft
+    const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    s.buffer = this.noiseBuf(4); s.loop = true; f.type = 'lowpass'; f.frequency.value = 300; g.gain.value = .025;
+    s.connect(f); f.connect(g); g.connect(this.master); s.start();
+  },
+  buzz(at) { for (let i = 0; i < 2; i++) this.tone(150, .22, { type: 'square', vol: .06, delay: i * .32, at }); },
+  pop(at) { this.tone(880, .08, { vol: .12, type: 'triangle', at }); this.tone(1320, .12, { vol: .1, type: 'triangle', delay: .05, at }); },
+  send(at) { this.tone(600, .07, { vol: .08, type: 'triangle', at, slide: 500 }); },
+  hover() { this.tone(2200, .04, { vol: .03, type: 'triangle' }); },
+  click() { this.tone(1150, .06, { vol: .07, type: 'square' }); },
+  good(at) { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .3, { vol: .12, type: 'triangle', delay: i * .09, at })); },
+  badge(at) { this.good(at); [1568, 2093].forEach((f, i) => this.tone(f, .5, { vol: .05, delay: .4 + i * .08, at })); },
+  bad(at) { this.tone(330, .35, { type: 'sawtooth', vol: .05, slide: -120, at }); this.tone(247, .55, { type: 'sawtooth', vol: .05, delay: .28, slide: -90, at }); },
+  alarm(at) { for (let i = 0; i < 3; i++) { this.tone(660, .16, { type: 'square', vol: .05, delay: i * .32, at }); this.tone(520, .16, { type: 'square', vol: .05, delay: i * .32 + .16, at }); } },
+  adpop(at) { this.tone(1046, .09, { vol: .09, type: 'square', at }); this.tone(1568, .14, { vol: .07, type: 'square', delay: .08, at }); },
+  coin(at) { this.tone(1500 + Math.random() * 400, .05, { vol: .045, type: 'triangle', at }); },
+  beep(at) { this.tone(1200 + Math.random() * 600, .05, { vol: .05, type: 'square', at }); },
+  crack(at) { this.tone(220, .3, { type: 'sawtooth', vol: .06, slide: -100, at }); this.tone(1760, .1, { type: 'square', vol: .04, at }); },
+  giveup(at) { this.tone(500, .5, { type: 'triangle', vol: .08, slide: -300, at }); },
+  setOn(v) { this.on = v; if (this.master) this.master.gain.value = v ? .8 : 0; }
+};
+AFRAME.registerComponent('ear', {
+  init() { this.p = new THREE.Vector3(); this.d = new THREE.Vector3(); this.u = new THREE.Vector3(); this.q = new THREE.Quaternion(); },
+  tick() {
+    if (!Sfx.ctx || !this.el.camera) return;
+    const cam = this.el.camera, L = Sfx.ctx.listener;
+    cam.getWorldPosition(this.p); cam.getWorldDirection(this.d); this.u.set(0, 1, 0).applyQuaternion(cam.getWorldQuaternion(this.q));
+    if (L.positionX) {
+      L.positionX.value = this.p.x; L.positionY.value = this.p.y; L.positionZ.value = this.p.z;
+      L.forwardX.value = this.d.x; L.forwardY.value = this.d.y; L.forwardZ.value = this.d.z;
+      L.upX.value = this.u.x; L.upY.value = this.u.y; L.upZ.value = this.u.z;
+    } else { L.setPosition(this.p.x, this.p.y, this.p.z); L.setOrientation(this.d.x, this.d.y, this.d.z, this.u.x, this.u.y, this.u.z); }
+  }
+});
+
+/* ---------- gaze helpers ---------- */
+const _v = new THREE.Vector3();
+function lookYaw() { const cam = document.querySelector('a-scene').camera; if (!cam) return 0; cam.getWorldDirection(_v); return Math.atan2(_v.x, -_v.z) * 180 / Math.PI; }
+const angDiff = (a, b) => { let d = a - b; while (d > 180) d -= 360; while (d < -180) d += 360; return d; };
+function waitForLook(deg, { within = 32, timeout = 6000 } = {}) {
+  return new Promise(res => {
+    const t0 = Date.now();
+    const iv = setInterval(() => { if (Math.abs(angDiff(deg, lookYaw())) < within || Date.now() - t0 > timeout) { clearInterval(iv); res(); } }, 120);
+  });
+}
+
+/* ---------- canvas helpers ---------- */
+function rr(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function txt(c, s, x, y, { size = 32, weight = 600, font = F.body, color = C.text, align = 'left', base = 'alphabetic' } = {}) {
+  c.font = `${weight} ${size}px ${font}`; c.fillStyle = color; c.textAlign = align; c.textBaseline = base; c.fillText(s, x, y);
+  return c.measureText(s).width;
+}
+function lines(c, s, maxW, { size = 32, weight = 600, font = F.body } = {}) {
+  c.font = `${weight} ${size}px ${font}`; const out = [];
+  s.split('\n').forEach(par => {
+    let line = '';
+    par.split(' ').forEach(w => { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; });
+    out.push(line);
+  });
+  return out;
+}
+function wrap(c, s, x, y, maxW, lh, o = {}) { const ls = lines(c, s, maxW, o); ls.forEach((l, i) => txt(c, l, x, y + i * lh, o)); return y + (ls.length - 1) * lh; }
+function frame(c, W, H, { accent = C.hud, bg = C.panel, r = 22 } = {}) {
+  rr(c, 4, 4, W - 8, H - 8, r); c.fillStyle = bg; c.fill(); c.lineWidth = 3; c.strokeStyle = C.line; c.stroke();
+  c.strokeStyle = accent; c.lineWidth = 7; c.lineCap = 'round'; const L = 38, m = 6;
+  [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(([x, y, sx, sy]) => { c.beginPath(); c.moveTo(x, y + sy * L); c.lineTo(x, y); c.lineTo(x + sx * L, y); c.stroke(); });
+}
+function gem(c, x, y, s, col = '#5fd3ff') {
+  c.beginPath(); c.moveTo(x, y - s); c.lineTo(x + s * .8, y - s * .25); c.lineTo(x, y + s); c.lineTo(x - s * .8, y - s * .25); c.closePath(); c.fillStyle = col; c.fill();
+  c.beginPath(); c.moveTo(x - s * .8, y - s * .25); c.lineTo(x + s * .8, y - s * .25); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.stroke();
+}
+function glyph(c, kind, x, y, r, col) {
+  // simple line icons drawn in col
+  c.strokeStyle = col; c.fillStyle = col; c.lineWidth = r * .14; c.lineCap = 'round'; c.lineJoin = 'round';
+  if (kind === 'person') { c.beginPath(); c.arc(x, y - r * .3, r * .3, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(x, y + r * .65, r * .58, Math.PI, 0); c.fill(); }
+  if (kind === 'camera') { rr(c, x - r * .7, y - r * .4, r * 1.4, r * .95, r * .15); c.fill(); c.beginPath(); c.arc(x, y + r * .08, r * .3, 0, Math.PI * 2); c.fillStyle = C.panelSolid; c.fill(); c.fillStyle = col; rr(c, x - r * .25, y - r * .6, r * .5, r * .25, r * .06); c.fill(); }
+  if (kind === 'mic') { rr(c, x - r * .22, y - r * .7, r * .44, r * .85, r * .22); c.fill(); c.beginPath(); c.arc(x, y - r * .05, r * .42, 0, Math.PI); c.stroke(); c.beginPath(); c.moveTo(x, y + r * .38); c.lineTo(x, y + r * .7); c.stroke(); }
+  if (kind === 'msg') { rr(c, x - r * .7, y - r * .55, r * 1.4, r * .95, r * .2); c.fill(); c.beginPath(); c.moveTo(x - r * .3, y + r * .38); c.lineTo(x - r * .45, y + r * .7); c.lineTo(x + r * .05, y + r * .38); c.fill(); }
+  if (kind === 'lock') { rr(c, x - r * .5, y - r * .1, r, r * .75, r * .12); c.fill(); c.beginPath(); c.arc(x, y - r * .15, r * .32, Math.PI, 0); c.stroke(); }
+  if (kind === 'file') { c.beginPath(); c.moveTo(x - r * .5, y - r * .7); c.lineTo(x + r * .2, y - r * .7); c.lineTo(x + r * .5, y - r * .4); c.lineTo(x + r * .5, y + r * .7); c.lineTo(x - r * .5, y + r * .7); c.closePath(); c.fill(); }
+}
+function icon(c, kind, x, y, r, tone) {
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = tone; c.fill();
+  c.strokeStyle = C.panelSolid; c.fillStyle = C.panelSolid; c.lineWidth = r * .16; c.lineCap = 'round'; c.lineJoin = 'round';
+  if (kind === 'check') { c.beginPath(); c.moveTo(x - r * .42, y + r * .02); c.lineTo(x - r * .1, y + r * .34); c.lineTo(x + r * .45, y - r * .3); c.stroke(); }
+  if (kind === 'cross') { c.beginPath(); c.moveTo(x - r * .32, y - r * .32); c.lineTo(x + r * .32, y + r * .32); c.moveTo(x + r * .32, y - r * .32); c.lineTo(x - r * .32, y + r * .32); c.stroke(); }
+  if (kind === 'warn') { c.beginPath(); c.moveTo(x, y - r * .45); c.lineTo(x, y + r * .1); c.stroke(); c.beginPath(); c.arc(x, y + r * .36, r * .09, 0, Math.PI * 2); c.fill(); }
+  if (kind === 'lock') { rr(c, x - r * .42, y - r * .05, r * .84, r * .6, r * .1); c.fill(); c.beginPath(); c.arc(x, y - r * .1, r * .27, Math.PI, 0); c.stroke(); }
+  if (kind === 'shield') { c.beginPath(); c.moveTo(x, y - r * .55); c.lineTo(x + r * .45, y - r * .35); c.lineTo(x + r * .4, y + r * .15); c.quadraticCurveTo(x + r * .25, y + r * .45, x, y + r * .58); c.quadraticCurveTo(x - r * .25, y + r * .45, x - r * .4, y + r * .15); c.lineTo(x - r * .45, y - r * .35); c.closePath(); c.fill(); }
+  if (kind === 'key') { c.beginPath(); c.arc(x - r * .2, y, r * .22, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(x, y); c.lineTo(x + r * .48, y); c.moveTo(x + r * .32, y); c.lineTo(x + r * .32, y + r * .2); c.stroke(); }
+  if (kind === 'phone') { rr(c, x - r * .3, y - r * .5, r * .6, r, r * .1); c.lineWidth = r * .12; c.stroke(); c.beginPath(); c.arc(x, y + r * .35, r * .06, 0, Math.PI * 2); c.fill(); }
+}
+
+/* ---------- panel component ---------- */
+AFRAME.registerComponent('panel', {
+  schema: { w: { default: 1 }, h: { default: 1 }, ppm: { default: 560 }, top: { default: true } },
+  init() {
+    const d = this.data; this.W = Math.round(d.w * d.ppm); this.H = Math.round(d.h * d.ppm);
+    this.canvas = document.createElement('canvas'); this.canvas.width = this.W; this.canvas.height = this.H;
+    this.ctx = this.canvas.getContext('2d');
+    this.tex = new THREE.CanvasTexture(this.canvas); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 8;
+    this.mat = new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthWrite: false, depthTest: !d.top, fog: false });
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(d.w, d.h), this.mat);
+    if (d.top) this.mesh.renderOrder = 10;
+    this.el.setObject3D('mesh', this.mesh); this.fn = null; this.hover = false; this.state = {};
+  },
+  draw(fn) { this.fn = fn; this.redraw(); },
+  redraw() { if (!this.fn) return; const c = this.ctx; c.clearRect(0, 0, this.W, this.H); c.save(); this.fn(c, this.W, this.H, this); c.restore(); this.tex.needsUpdate = true; },
+  remove() { this.tex.dispose(); this.mat.dispose(); this.mesh.geometry.dispose(); this.el.removeObject3D('mesh'); }
+});
+let inputLock = false;
+function makePanel(parent, { w, h, ppm = 560, pos = [0, 1.6, 0], rot = 0, draw, onClick, fade = true, state = {}, onReady = null, top = true }) {
+  const el = document.createElement('a-entity');
+  el.classList.add('pnl');
+  el.setAttribute('panel', { w, h, ppm, top });
+  el.setAttribute('position', pos.join(' '));
+  el.setAttribute('rotation', `0 ${rot} 0`);
+  if (onClick) el.classList.add('clickable');
+  let _res; el.ready = new Promise(r => _res = r);
+  el.addEventListener('loaded', () => {
+    const p = el.components.panel; Object.assign(p.state, state); p.draw(draw);
+    if (fade) { p.mat.opacity = 0; el.object3D.scale.setScalar(.96); tween(300, k => { p.mat.opacity = k; el.object3D.scale.setScalar(.96 + .04 * k); }); }
+    if (onReady) onReady(el);
+    _res(el);
+  });
+  if (onClick) {
+    el.addEventListener('mouseenter', e => {
+      const p = el.components.panel; if (!p || !el.classList.contains('clickable')) return; p.hover = true; p.redraw(); Sfx.hover(); el.object3D.scale.setScalar(1.035);
+      try { e.detail.cursorEl.components['tracked-controls'].controller.gamepad.hapticActuators[0].pulse(.25, 25); } catch (_) {}
+    });
+    el.addEventListener('mouseleave', () => { const p = el.components.panel; if (!p) return; p.hover = false; p.redraw(); el.object3D.scale.setScalar(1); });
+    el.addEventListener('click', () => {
+      if (inputLock || !el.classList.contains('clickable')) return; inputLock = true; setTimeout(() => inputLock = false, 450);
+      Sfx.click(); onClick(el);
+    });
+  }
+  parent.appendChild(el);
+  return el;
+}
+function group(deg, R = 2.45) {
+  const g = document.createElement('a-entity'), p = P(deg, 0, R);
+  g.setAttribute('position', p.pos.join(' ')); g.setAttribute('rotation', `0 ${p.rot} 0`);
+  document.getElementById('ui').appendChild(g); return g;
+}
+const redraw = el => el && el.components.panel && el.components.panel.redraw();
+const posOf = (deg, y = 1.6, R = 2.45) => P(deg, y, R).pos;
+const lock = g => [...g.querySelectorAll('.clickable')].forEach(el => el.classList.remove('clickable'));
+
+/* ---------- reusable drawings ---------- */
+function drawChoice(letter, label, tone = C.hud) {
+  return (c, W, H, p) => {
+    const hv = p.hover;
+    rr(c, 4, 4, W - 8, H - 8, 18); c.fillStyle = hv ? tone : C.panel; c.fill(); c.lineWidth = 4; c.strokeStyle = tone; c.stroke();
+    rr(c, 18, (H - 82) / 2, 82, 82, 12); c.fillStyle = hv ? C.panelSolid : tone; c.fill();
+    txt(c, letter, 59, H / 2 + 2, { size: 48, weight: 700, font: F.disp, color: hv ? tone : C.panelSolid, align: 'center', base: 'middle' });
+    const ls = lines(c, label, W - 144, { size: 31, weight: 700 }); const lh = 38, y0 = H / 2 - (ls.length - 1) * lh / 2;
+    ls.forEach((l, i) => txt(c, l, 120, y0 + i * lh, { size: 31, weight: 700, color: hv ? C.panelSolid : C.text, base: 'middle' }));
+  };
+}
+function drawAction(label, primary = true) {
+  return (c, W, H, p) => {
+    rr(c, 4, 4, W - 8, H - 8, 16);
+    c.fillStyle = primary ? (p.hover ? '#ffd95a' : C.hud) : (p.hover ? 'rgba(242,194,48,.2)' : C.panel); c.fill(); c.lineWidth = 4; c.strokeStyle = C.hud; c.stroke();
+    txt(c, label, W / 2, H / 2 + 2, { size: 36, weight: 700, font: F.disp, color: primary ? C.panelSolid : C.hud, align: 'center', base: 'middle' });
+  };
+}
+function drawBanner(label, sub, tone = C.hud) {
+  return (c, W, H) => {
+    rr(c, 4, 4, W - 8, H - 8, 14); c.fillStyle = C.panel; c.fill(); c.lineWidth = 3; c.strokeStyle = tone; c.stroke();
+    c.font = `700 38px ${F.disp}`; const w1 = c.measureText(label).width; c.font = `600 31px ${F.body}`; const w2 = sub ? c.measureText('  ·  ' + sub).width : 0;
+    const x = Math.max(24, (W - w1 - w2) / 2);
+    txt(c, label, x, H / 2 + 2, { size: 38, weight: 700, font: F.disp, color: tone, base: 'middle' });
+    if (sub) txt(c, '  ·  ' + sub, x + w1, H / 2 + 2, { size: 31, weight: 600, base: 'middle' });
+  };
+}
+function drawResult({ kind, tone, title, body, badge }) {
+  return (c, W, H) => {
+    frame(c, W, H, { accent: tone });
+    icon(c, kind, 104, 112, 58, tone);
+    txt(c, title, 192, 132, { size: 54, weight: 700, font: F.disp, color: tone });
+    wrap(c, body, 60, 236, W - 120, 48, { size: 33, weight: 600 });
+    if (badge) {
+      c.font = `700 30px ${F.disp}`; const bw = c.measureText(badge).width + 64;
+      rr(c, 60, H - 98, bw, 58, 29); c.fillStyle = tone; c.fill();
+      txt(c, badge, 92, H - 68, { size: 30, weight: 700, font: F.disp, color: C.panelSolid, base: 'middle' });
+    }
+  };
+}
+
+function prim(parent, tag, attrs) { const el = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v)); parent.appendChild(el); return el; }
+/* ---------- scenario 4: Oyundaki Yeni Arkadaş ---------- */
+const DIR = { front: 0, request: 45, adult: 118 };
+const S = { run: 0, score: 0, badges: new Set(), chat: [], typing: false, correct: 0, found: new Set(), flagsUp: 0 };
+const MAX = 300;
+
+/* ---------- stylised profile picture with AI mistakes ---------- */
+const AICLUES = [
+  { n: 1, rect: [400, 360, 170, 200], title: 'Altı parmak', body: 'Yapay zekâ elleri çizmekte hâlâ zorlanır. Parmakları say.' },
+  { n: 2, rect: [96, 300, 90, 120], title: 'Küpeler birbirine uymuyor', body: 'Bir kulakta halka, diğerinde yıldız. Biri yarım kalmış.' },
+  { n: 3, rect: [24, 20, 552, 80], title: 'Anlamsız yazı', body: 'Arka plandaki tabela okunmuyor. Harfler var ama kelime yok.' },
+  { n: 4, rect: [404, 210, 110, 90], title: 'Gözlük sapı kayboluyor', body: 'Gözlüğün sapı saçın içinde eriyip gidiyor.' }
+];
+function drawPortrait(c, x, y, w, h, { marks = new Set(), all = false, fadeOut = 0 } = {}) {
+  c.save(); c.translate(x, y); c.scale(w / 600, h / 600);
+  const bg = c.createLinearGradient(0, 0, 0, 600); bg.addColorStop(0, '#9ccbe8'); bg.addColorStop(1, '#f4d9b8'); c.fillStyle = bg; c.fillRect(0, 0, 600, 600);
+  rr(c, 40, 30, 520, 62, 8); c.fillStyle = '#c7442e'; c.fill();
+  txt(c, 'KAFE ŞKRİ PAZΛR ŞOKL', 300, 72, { size: 34, weight: 800, color: '#fff', align: 'center' });
+  c.fillStyle = '#e8d6b8'; c.fillRect(0, 470, 600, 130);
+  // hair back
+  c.beginPath(); c.ellipse(300, 290, 170, 190, 0, 0, Math.PI * 2); c.fillStyle = '#5a3420'; c.fill();
+  // shoulders
+  c.fillStyle = '#ff8a5e'; c.beginPath(); c.ellipse(300, 600, 210, 120, 0, Math.PI, 0); c.fill();
+  c.fillStyle = '#efc19e'; c.fillRect(270, 400, 60, 80);
+  // face
+  c.beginPath(); c.ellipse(300, 300, 120, 140, 0, 0, Math.PI * 2); c.fillStyle = '#f2c8a4'; c.fill();
+  c.beginPath(); c.ellipse(300, 190, 140, 70, 0, Math.PI, 0); c.fillStyle = '#5a3420'; c.fill();
+  // eyes + glasses (right arm melts into hair)
+  [[252, 290], [348, 290]].forEach(([ex, ey]) => { c.beginPath(); c.arc(ex, ey, 14, 0, Math.PI * 2); c.fillStyle = '#2a1a10'; c.fill(); c.beginPath(); c.arc(ex + 4, ey - 4, 4, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); });
+  c.lineWidth = 7; c.strokeStyle = '#2a3a4a'; c.beginPath(); c.arc(252, 290, 36, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(348, 290, 36, 0, Math.PI * 2); c.stroke();
+  c.beginPath(); c.moveTo(288, 288); c.lineTo(312, 288); c.stroke(); c.beginPath(); c.moveTo(216, 284); c.lineTo(182, 270); c.stroke();
+  const ga = c.createLinearGradient(384, 0, 470, 0); ga.addColorStop(0, '#2a3a4a'); ga.addColorStop(1, 'rgba(42,58,74,0)');
+  c.strokeStyle = ga; c.beginPath(); c.moveTo(384, 284); c.quadraticCurveTo(430, 262, 470, 256); c.stroke();
+  c.strokeStyle = '#a0522d'; c.lineWidth = 6; c.beginPath(); c.arc(300, 352, 40, .15 * Math.PI, .85 * Math.PI); c.stroke();
+  c.fillStyle = 'rgba(255,120,120,.35)'; c.beginPath(); c.arc(232, 340, 18, 0, Math.PI * 2); c.arc(368, 340, 18, 0, Math.PI * 2); c.fill();
+  // earrings: hoop on one side, half star on the other
+  c.lineWidth = 5; c.strokeStyle = '#e8b923'; c.beginPath(); c.arc(140, 372, 22, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = '#7fd3ff'; c.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; c.lineTo(462 + Math.cos(a) * 18, 372 + Math.sin(a) * 18); c.lineTo(462 + Math.cos(a + Math.PI / 5) * 8, 372 + Math.sin(a + Math.PI / 5) * 8); } c.closePath(); c.fill();
+  // waving hand with six fingers
+  c.fillStyle = '#f2c8a4'; c.beginPath(); c.ellipse(488, 488, 52, 46, 0, 0, Math.PI * 2); c.fill();
+  for (let i = 0; i < 6; i++) { const a = -2.5 + i * .34; c.save(); c.translate(488 + Math.cos(a) * 40, 470 + Math.sin(a) * 40); c.rotate(a + Math.PI / 2); rr(c, -9, -54, 18, 58, 9); c.fill(); c.restore(); }
+  c.restore();
+  if (fadeOut > 0) { c.fillStyle = `rgba(40,46,54,${fadeOut})`; c.fillRect(x, y, w, h); if (fadeOut > .6) { c.fillStyle = `rgba(110,120,130,${(fadeOut - .6) * 2.5})`; c.beginPath(); c.arc(x + w / 2, y + h * .42, w * .16, 0, Math.PI * 2); c.fill(); c.beginPath(); c.ellipse(x + w / 2, y + h, w * .3, h * .3, 0, Math.PI, 2 * Math.PI); c.fill(); txt(c, '?', x + w / 2, y + h * .44, { size: w * .2, weight: 700, font: F.disp, color: `rgba(242,194,48,${(fadeOut - .6) * 2.5})`, align: 'center', base: 'middle' }); } }
+  AICLUES.forEach(cl => {
+    if (!(all || marks.has(cl.n))) return;
+    const [bx, by, bw, bh] = cl.rect, sx = w / 600, sy = h / 600;
+    c.lineWidth = 6; c.strokeStyle = marks.has(cl.n) ? '#ff3b30' : '#ff9a8f';
+    rr(c, x + bx * sx, y + by * sy, bw * sx, bh * sy, 10); c.stroke();
+    c.beginPath(); c.arc(x + (bx + bw) * sx - 4, y + by * sy + 4, 20, 0, Math.PI * 2); c.fillStyle = '#ff3b30'; c.fill();
+    txt(c, String(cl.n), x + (bx + bw) * sx - 4, y + by * sy + 6, { size: 24, weight: 700, font: F.disp, color: '#fff', align: 'center', base: 'middle' });
+  });
+}
+
+/* ---------- in-game chat ---------- */
+let phoneEl = null;
+const MSGS = [
+  { day: '1. GÜN', text: 'İyi oyundu! Paraşütle iniş taktiğin efsane', red: false, why: 'Normal. Oyun hakkında güzel bir söz.' },
+  { day: '2. GÜN', text: 'Yarın akşam da birlikte oynayalım mı?', red: false, why: 'Normal. Oyunda birlikte oynamak sorun değil.' },
+  { day: '3. GÜN', text: 'Kaçıncı sınıftasın? Hangi okula gidiyorsun, nerede oturuyorsun?', red: true, flag: 'Kişisel bilgi istiyor', why: 'Kırmızı bayrak! Okulunu ve evini soruyor.' },
+  { day: '4. GÜN', text: 'Sana 2.000 elmas hediye edeyim mi? Karşılığında hiçbir şey istemiyorum', red: true, flag: 'Karşılıksız hediye', why: 'Kırmızı bayrak! Karşılıksız hediye, güven kazanmak için kullanılır.' },
+  { day: '5. GÜN', text: 'Burada konuşmayalım, başka bir uygulamaya geçelim. Numaranı verir misin?', red: true, flag: 'Gözden uzağa çekiyor', why: 'Kırmızı bayrak! Seni kimsenin görmediği bir yere çekmek istiyor.' },
+  { day: '', text: 'Bu konuşmayı ailene söyleme, aramızda kalsın', red: true, flag: 'Sır istiyor', why: 'Kırmızı bayrak! Sır tutmanı istiyor. En önemli kırmızı bayrak budur.' }
+];
+function drawPhone(c, W, H) {
+  rr(c, 4, 4, W - 8, H - 8, 40); c.fillStyle = '#0c1117'; c.fill(); c.lineWidth = 6; c.strokeStyle = '#3a4654'; c.stroke();
+  rr(c, 18, 18, W - 36, 100, 24); c.fillStyle = '#18212b'; c.fill();
+  c.save(); c.beginPath(); c.arc(76, 68, 36, 0, Math.PI * 2); c.clip(); drawPortrait(c, 40, 32, 72, 72); c.restore();
+  txt(c, 'Ece_12', 128, 60, { size: 34, weight: 800 });
+  txt(c, S.typing ? 'yazıyor...' : 'SON ADA arkadaşın · çevrimiçi', 128, 96, { size: 23, weight: 600, color: S.typing ? C.hud : C.safe });
+  const maxW = W * .74, pad = 20, lh = 36, items = [];
+  S.chat.forEach(m => {
+    if (m.type === 'sys') { items.push({ m, h: 46 }); return; }
+    const ls = lines(c, m.text, maxW - pad * 2 - (m.mark ? 44 : 0), { size: 29, weight: 600 }); items.push({ m, ls, h: ls.length * lh + 26 });
+  });
+  if (S.typing) items.push({ typing: true, h: 60 });
+  const top = 134, bottom = H - 28, gap = 12;
+  let y = bottom; for (let i = items.length - 1; i >= 0; i--) { y -= items[i].h; items[i].y = y; y -= gap; }
+  c.save(); c.beginPath(); c.rect(10, top, W - 20, bottom - top + 10); c.clip();
+  items.forEach(it => {
+    if (it.y + it.h < top) return;
+    if (it.typing) { rr(c, 30, it.y, 130, it.h, 26); c.fillStyle = C.them; c.fill(); [0, 1, 2].forEach(i => { c.beginPath(); c.arc(68 + i * 28, it.y + it.h / 2, 8, 0, Math.PI * 2); c.fillStyle = C.muted; c.fill(); }); return; }
+    const m = it.m;
+    if (m.type === 'sys') { rr(c, W / 2 - 80, it.y + 4, 160, 38, 19); c.fillStyle = '#24303c'; c.fill(); txt(c, m.text, W / 2, it.y + 24, { size: 22, weight: 800, font: F.disp, color: C.hud, align: 'center', base: 'middle' }); return; }
+    c.font = `600 29px ${F.body}`;
+    const extra = m.mark ? 44 : 0;
+    const w = Math.min(maxW, Math.max(...it.ls.map(l => c.measureText(l).width)) + pad * 2 + extra);
+    const x = m.me ? W - 30 - w : 30;
+    rr(c, x, it.y, w, it.h, 22); c.fillStyle = m.me ? C.me : (m.mark === 'red' ? '#3a1a16' : C.them); c.fill();
+    if (m.mark === 'red') { c.lineWidth = 3; c.strokeStyle = C.danger; c.stroke(); }
+    it.ls.forEach((l, i) => txt(c, l, x + pad, it.y + 42 + i * lh, { size: 29, weight: 600 }));
+    if (m.mark) {
+      const fx = x + w - 34, fy = it.y + 30;
+      if (m.mark === 'red') { c.fillStyle = C.danger; c.fillRect(fx - 10, fy - 14, 4, 34); c.beginPath(); c.moveTo(fx - 6, fy - 14); c.lineTo(fx + 18, fy - 5); c.lineTo(fx - 6, fy + 4); c.fill(); }
+      else { c.lineWidth = 5; c.strokeStyle = C.safe; c.beginPath(); c.moveTo(fx - 10, fy); c.lineTo(fx - 2, fy + 9); c.lineTo(fx + 14, fy - 8); c.stroke(); }
+    }
+  });
+  c.restore();
+}
+function showPhone() { const g = group(0); phoneEl = makePanel(g, { w: 1.5, h: 1.66, ppm: 470, pos: [0, 1.76, 0], draw: drawPhone }); return g; }
+
+/* ---------- red flags on the beach ---------- */
+const POLE_DEG = [-72, -38, 38, 72];
+const flagEls = [];
+function buildPoles(w) {
+  const f = document.getElementById('fixed');
+  POLE_DEG.forEach((deg, i) => {
+    const p = P(deg, 0, 4.6);
+    prim(w, 'a-cylinder', { radius: .035, height: 3.0, position: `${p.pos[0]} 1.5 ${p.pos[2]}`, material: 'color:#d9d4c8; metalness:.4' });
+    prim(w, 'a-sphere', { radius: .06, position: `${p.pos[0]} 3.03 ${p.pos[2]}`, material: 'color:#e8b923; metalness:.5' });
+    const fp = P(deg + 5.4, .5, 4.55);
+    const el = makePanel(f, { w: .9, h: .56, ppm: 400, pos: fp.pos, rot: fp.rot, fade: false, state: { label: '', missed: false }, draw: (c, W, H, p) => {
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(W, H * .12); c.lineTo(W * .92, H * .5); c.lineTo(W, H * .88); c.lineTo(0, H); c.closePath();
+      c.fillStyle = p.state.missed ? '#d98a7e' : '#e0332a'; c.fill();
+      wrap(c, p.state.label, W * .44, H * .42, W * .8, 36, { size: 32, weight: 800, color: '#fff', align: 'center' });
+    }, onReady: el => { el.object3D.visible = false; } });
+    flagEls.push(el);
+  });
+}
+async function raiseFlag(i, label, missed) {
+  const el = flagEls[i], p = el.components.panel; p.state.label = label; p.state.missed = missed; p.redraw();
+  el.object3D.visible = true; const at = el.object3D.position.toArray();
+  Sfx.whoosh({ at, vol: .07 }); Sfx.tone(392, .25, { type: 'triangle', vol: .09, at, delay: .4 }); Sfx.tone(587, .4, { type: 'triangle', vol: .09, at, delay: .6 });
+  await tween(1100, k => el.object3D.position.y = .5 + 2.25 * k, easeInOut);
+}
+
+/* ---------- trusted adult ---------- */
+let adultEl = null;
+function buildAdult(w) {
+  const p = P(DIR.adult + 8, 0, 3.0);
+  const g = prim(w, 'a-entity', { position: p.pos.join(' '), rotation: `0 ${p.rot} 0`, visible: false });
+  prim(g, 'a-cylinder', { radius: .08, height: .85, position: '-.1 .43 0', material: 'color:#3a4a5a; flatShading:true' });
+  prim(g, 'a-cylinder', { radius: .08, height: .85, position: '.1 .43 0', material: 'color:#3a4a5a; flatShading:true' });
+  prim(g, 'a-cylinder', { radius: .22, height: .7, position: '0 1.2 0', material: 'color:#4cc38a; flatShading:true' });
+  prim(g, 'a-sphere', { radius: .16, position: '0 1.72 0', material: 'color:#e2b48c; flatShading:true' });
+  prim(g, 'a-sphere', { radius: .168, 'theta-length': 75, position: '0 1.74 0', material: 'color:#4a3020; flatShading:true; side:double' });
+  [-.055, .055].forEach(ex => prim(g, 'a-sphere', { radius: .02, position: `${ex} 1.74 .145`, material: 'shader:flat; color:#2a1a10' }));
+  prim(g, 'a-torus', { radius: .05, 'radius-tubular': .01, arc: 180, position: '0 1.67 .14', rotation: '0 0 180', material: 'shader:flat; color:#8a4a3a' });
+  prim(g, 'a-box', { width: .1, height: .5, depth: .1, position: '-.3 1.2 .05', rotation: '0 0 18', material: 'color:#4cc38a; flatShading:true' });
+  prim(g, 'a-box', { width: .1, height: .5, depth: .1, position: '.3 1.2 .05', rotation: '0 0 -18', material: 'color:#4cc38a; flatShading:true' });
+  adultEl = g;
+}
+
+/* ---------- flow helpers ---------- */
+const fx = [];
+async function fadeAll() {
+  const ps = [...document.getElementById('ui').querySelectorAll('.pnl')].map(el => el.components.panel).filter(Boolean);
+  await tween(200, k => ps.forEach(p => p.mat.opacity = 1 - k));
+  [...document.getElementById('ui').children].forEach(el => el.parentNode && el.parentNode.removeChild(el));
+  phoneEl = null;
+}
+function nextBtn(g, label, fn, y = .9) {
+  setTimeout(() => makePanel(g, { w: 1.1, h: .24, pos: [0, y, .02], draw: drawAction(label), onClick: async () => { await fadeAll(); fn(); } }), 900);
+}
+function resetWorld() {
+  Object.assign(S, { score: 0, badges: new Set(), chat: [], typing: false, correct: 0, found: new Set(), flagsUp: 0 });
+  flagEls.forEach(el => { el.object3D.visible = false; el.object3D.position.y = .5; });
+  adultEl.object3D.visible = false; guide(null);
+  fx.splice(0).forEach(el => el.parentNode && el.parentNode.removeChild(el));
+}
+
+/* ---------- flow ---------- */
+async function startGame() {
+  const run = ++S.run;
+  await fadeAll(); resetWorld();
+  await wait(1800); if (run !== S.run) return;
+  const at = posOf(DIR.request);
+  Sfx.pop(at); guide(DIR.request);
+  const g = group(DIR.request);
+  const card = makePanel(g, { w: 1.3, h: .9, ppm: 500, pos: [0, 1.7, 0], draw: (c, W, H) => {
+    frame(c, W, H, { accent: C.link });
+    txt(c, 'ARKADAŞLIK İSTEĞİ', 36, 58, { size: 28, weight: 700, font: F.disp, color: C.link });
+    c.save(); rr(c, 36, 86, 200, 200, 20); c.clip(); drawPortrait(c, 36, 86, 200, 200); c.restore();
+    txt(c, 'Ece_12', 266, 132, { size: 44, weight: 800 });
+    txt(c, '12 yaşında · İstanbul', 266, 176, { size: 27, weight: 600, color: C.sand });
+    txt(c, 'Seviye 19', 266, 216, { size: 24, weight: 600, color: C.muted });
+    txt(c, '3 maç birlikte oynadınız', 266, 252, { size: 24, weight: 600, color: C.muted });
+    wrap(c, '"Selam! Çok iyi oynuyorsun, arkadaş olalım mı?"', 36, 344, W - 72, 34, { size: 28, weight: 700, color: C.hud });
+  } });
+  const ring = setInterval(() => Sfx.pop(at), 3200);
+  makePanel(g, { w: .9, h: .24, pos: [0, 1.06, .02], draw: drawAction('KABUL ET'), onClick: async () => {
+    clearInterval(ring); lock(g); Sfx.good(at); await fadeAll(); chat(run);
+  } });
+  await waitForLook(DIR.request, { within: 30, timeout: 60000 }); guide(null);
+}
+
+async function chat(run) {
+  guide(0); showPhone(); await wait(500);
+  let i = 0;
+  const next = async () => {
+    if (run !== S.run) return;
+    if (i >= MSGS.length) return decide();
+    const m = MSGS[i];
+    if (m.day) { S.chat.push({ type: 'sys', text: m.day }); redraw(phoneEl); Sfx.tone(700, .1, { type: 'triangle', vol: .06 }); await wait(500); }
+    S.typing = true; redraw(phoneEl); await wait(900); S.typing = false;
+    const msg = { text: m.text }; S.chat.push(msg); Sfx.pop(posOf(0)); redraw(phoneEl);
+    const g = phoneEl.parentNode;
+    const ban = makePanel(g, { w: 2.1, h: .13, pos: [0, .86, .04], draw: drawBanner('SINIFA SOR', 'Normal mi, kırmızı bayrak mı?') });
+    const pick = async red => {
+      lock(g);
+      const ok = red === m.red; if (ok) { S.correct++; S.score += 20; Sfx.good(); } else Sfx.bad();
+      msg.mark = m.red ? 'red' : 'ok'; redraw(phoneEl);
+      [...g.querySelectorAll('.pnl')].forEach(el => { if (el !== phoneEl) el.parentNode.removeChild(el); });
+      makePanel(g, { w: 2.1, h: .26, pos: [0, .74, .05], draw: (c, W, H) => {
+        const tone = m.red ? C.danger : C.safe;
+        rr(c, 4, 4, W - 8, H - 8, 16); c.fillStyle = C.panel; c.fill(); c.lineWidth = 4; c.strokeStyle = tone; c.stroke();
+        txt(c, ok ? 'DOĞRU! +20' : 'DİKKAT', 36, H / 2 + 2, { size: 40, weight: 700, font: F.disp, color: ok ? C.hud : tone, base: 'middle' });
+        wrap(c, m.why, 320, H / 2 - (lines(c, m.why, W - 360, { size: 30, weight: 700 }).length - 1) * 18 + 2, W - 360, 36, { size: 30, weight: 700, base: 'middle' });
+      } });
+      if (m.red) raiseFlag(S.flagsUp++, m.flag, !ok);
+      await wait(2600);
+      [...g.querySelectorAll('.pnl')].forEach(el => { if (el !== phoneEl) el.parentNode.removeChild(el); });
+      i++; next();
+    };
+    makePanel(g, { w: .95, h: .3, pos: [-.5, .62, .06], draw: drawChoice('A', 'Normal', C.safe), onClick: () => pick(false) });
+    makePanel(g, { w: .95, h: .3, pos: [.5, .62, .06], draw: drawChoice('B', 'Kırmızı bayrak', C.danger), onClick: () => pick(true) });
+  };
+  next();
+}
+
+async function decide() {
+  if (S.correct === MSGS.length) S.badges.add('bayrak');
+  await wait(600);
+  const g = phoneEl.parentNode;
+  makePanel(g, { w: 2.2, h: .13, pos: [0, .88, .04], draw: drawBanner(`${S.flagsUp} KIRMIZI BAYRAK`, 'Direklere bak. Şimdi ne yaparsın?', C.danger) });
+  [['A', 'Hediyeyi kabul eder, konuşmaya devam ederim', 'A'], ['B', 'Engellerim ama kimseye söylemem', 'B'], ['C', 'Ekran görüntüsü alır, yetişkine gösterir, engeller ve bildiririm', 'C']]
+    .forEach(([l, t, k], i) => makePanel(g, { w: .9, h: .4, ppm: 500, pos: [(i - 1) * .94, .6, .06], draw: drawChoice(l, t), onClick: () => outcome(k) }));
+}
+
+async function outcome(k) {
+  await fadeAll();
+  const R = {
+    A: { kind: 'warn', tone: C.danger, title: 'Dur ve düşün', body: 'Sır isteyen ve hediye veren bir yabancı iyi niyetli olmayabilir. Durmak için hiçbir zaman geç değil: şimdi bile bir yetişkine söyleyebilirsin.', pts: 0 },
+    B: { kind: 'shield', tone: '#f2a900', title: 'Engellemek iyi!', body: 'Ama bunu bir yetişkine anlatırsan, o kişinin başka çocukları da kandırmasını önleyebilirsin.', badge: '+40 PUAN', pts: 40 },
+    C: { kind: 'check', tone: C.safe, title: 'Mükemmel!', body: 'Kanıtı aldın, güvendiğin birine söyledin, sonra engelleyip bildirdin. Tam olarak yapılması gereken buydu.', badge: 'ROZET: GÜVENLİ LİMAN · +100', pts: 100 }
+  }[k];
+  S.score += R.pts; if (k === 'C') { S.badges.add('guven'); Sfx.badge(posOf(0)); } else if (k === 'A') Sfx.bad(posOf(0)); else Sfx.good(posOf(0));
+  const g = group(0);
+  makePanel(g, { w: 1.9, h: 1.0, pos: [0, 1.62, 0], draw: drawResult(R) });
+  setTimeout(async () => {
+    adultEl.object3D.visible = true; adultEl.object3D.scale.setScalar(.01);
+    tween(600, s => adultEl.object3D.scale.setScalar(Math.max(.01, s)), easeBack);
+    const at = posOf(DIR.adult, 1.6, 3); Sfx.tone(523, .3, { type: 'triangle', vol: .1, at }); Sfx.tone(659, .4, { type: 'triangle', vol: .1, at, delay: .15 });
+    guide(DIR.adult);
+    const a = group(DIR.adult - 10, 2.5);
+    makePanel(a, { w: 1.3, h: .66, ppm: 500, pos: [0, 2.05, 0], draw: (c, W, H) => {
+      rr(c, 4, 4, W - 8, H - 40, 26); c.fillStyle = '#f4f1e8'; c.fill(); c.lineWidth = 5; c.strokeStyle = C.safe; c.stroke();
+      c.beginPath(); c.moveTo(W * .7, H - 38); c.lineTo(W * .78, H - 4); c.lineTo(W * .82, H - 38); c.fillStyle = '#f4f1e8'; c.fill();
+      txt(c, 'AİLEN', 36, 56, { size: 26, weight: 700, font: F.disp, color: '#1f8a58' });
+      wrap(c, k === 'C' ? '"Bana söylediğin için çok iyi yaptın. Bu senin suçun değil. Hadi birlikte bildirelim."' : '"Ne zaman söylersen söyle, sana kızmayız. Bu senin suçun değil. Birlikte çözeriz."', 36, 104, W - 72, 40, { size: 31, weight: 700, color: '#141a20' });
+    } });
+    await waitForLook(DIR.adult, { timeout: 7000 }); guide(null);
+    makePanel(a, { w: 1.0, h: .22, pos: [0, 1.48, .02], draw: drawAction('DEVAM'), onClick: async () => { adultEl.object3D.visible = false; await fadeAll(); aiPhoto(); } });
+  }, 1600);
+}
+
+function drawLegend(c, W, H, p) {
+  frame(c, W, H, { accent: '#ff3b30' });
+  txt(c, 'YAPAY ZEKÂ DEDEKTİFİ', 36, 62, { size: 28, weight: 700, font: F.disp, color: C.muted });
+  txt(c, `${S.found.size} / 4 İPUCU`, 36, 118, { size: 54, weight: 700, font: F.disp, color: S.found.size === 4 ? C.safe : C.text });
+  if (S.found.size < 4 && !p.state.all) wrap(c, 'Ece\'nin fotoğrafı yapay zekâyla üretilmiş. Hatalarını bul.', 36, 164, W - 72, 32, { size: 25, weight: 600, color: C.hud });
+  let y = 236;
+  AICLUES.forEach(m => {
+    const got = S.found.has(m.n), show = got || p.state.all;
+    c.beginPath(); c.arc(58, y + 10, 22, 0, Math.PI * 2); c.fillStyle = got ? '#ff3b30' : (show ? '#8a5048' : '#3a4440'); c.fill();
+    txt(c, show ? String(m.n) : '?', 58, y + 12, { size: 28, weight: 700, font: F.disp, color: '#fff', align: 'center', base: 'middle' });
+    if (show) { txt(c, m.title, 96, y + 20, { size: 27, weight: 800 }); y = wrap(c, m.body, 96, y + 54, W - 130, 30, { size: 23, weight: 400, color: C.sand }) + 40; }
+    else { txt(c, 'Henüz bulunmadı', 96, y + 20, { size: 26, weight: 600, color: '#5d6872' }); y += 70; }
+  });
+}
+function aiPhoto() {
+  guide(0);
+  const g = group(0);
+  makePanel(g, { w: 2.6, h: .2, pos: [0, 2.62, -.06], draw: drawBanner('ECE GERÇEKTEN ECE Mİ?', 'Profil fotoğrafına yakından bak') });
+  const PW = 1.3, PH = 1.3, ppm = 500, ox = 16, oy = 16, iw = PW * ppm - 32, ih = PH * ppm - 32;
+  const pd = st => (c, W, H) => { rr(c, 0, 0, W, H, 14); c.fillStyle = '#f4f1e8'; c.fill(); drawPortrait(c, ox, oy, iw, ih, st); };
+  const photo = makePanel(g, { w: PW, h: PH, ppm, pos: [-.66, 1.78, 0], rot: 8, draw: pd({ marks: S.found }), onReady: () => addHot() });
+  const legend = makePanel(g, { w: 1.2, h: 1.5, ppm: 520, pos: [.74, 1.78, 0], rot: -8, draw: drawLegend, state: { all: false } });
+  let finished = false, giveBtn = null;
+  const finish = async () => {
+    if (finished) return; finished = true;
+    if (S.found.size === 4) { S.badges.add('yz'); Sfx.badge(); }
+    legend.components.panel.state.all = true; redraw(legend);
+    [...g.querySelectorAll('.hot')].forEach(h => h.parentNode.removeChild(h));
+    if (giveBtn && giveBtn.parentNode) giveBtn.parentNode.removeChild(giveBtn);
+    photo.components.panel.draw(pd({ marks: S.found, all: true }));
+    await wait(1800);
+    let last = 0;
+    await tween(2200, k => { photo.components.panel.draw(pd({ marks: new Set(), fadeOut: k })); if (k - last > .2) { Sfx.tone(300 - k * 100, .2, { type: 'sine', vol: .05 }); last = k; } }, easeInOut);
+    makePanel(g, { w: 2.4, h: .16, pos: [0, 1.0, .06], draw: drawBanner('ECE_12\'NİN GERÇEKTE KİM OLDUĞUNU BİLEMEZSİN', 'Fotoğraf, ses, video sahte olabilir', C.hud) });
+    setTimeout(() => makePanel(g, { w: 1.0, h: .24, pos: [0, .74, .1], draw: drawAction('DEVAM'), onClick: async () => { await fadeAll(); finale(); } }), 1200);
+  };
+  function addHot() {
+    const sx = iw / 600, sy = ih / 600;
+    AICLUES.forEach(cl => {
+      const [bx, by, bw, bh] = cl.rect, px = ox + bx * sx, py = oy + by * sy, pw = bw * sx, ph = bh * sy;
+      const hot = prim(photo, 'a-plane', { width: pw / ppm, height: ph / ppm, position: `${(px + pw / 2) / ppm - PW / 2} ${PH / 2 - (py + ph / 2) / ppm} .006`, material: 'shader:flat; color:#f2c230; transparent:true; opacity:0; depthWrite:false; depthTest:false' });
+      hot.object3D.renderOrder = 11; hot.classList.add('clickable', 'hot');
+      hot.addEventListener('mouseenter', () => { if (hot.classList.contains('clickable')) { hot.setAttribute('material', 'opacity', .25); Sfx.hover(); } });
+      hot.addEventListener('mouseleave', () => hot.setAttribute('material', 'opacity', 0));
+      hot.addEventListener('click', () => {
+        if (!hot.classList.contains('clickable')) return;
+        hot.classList.remove('clickable'); hot.setAttribute('material', 'opacity', 0);
+        S.found.add(cl.n); S.score += 20; Sfx.tone(660 + cl.n * 110, .2, { vol: .12, type: 'triangle' });
+        photo.components.panel.draw(pd({ marks: S.found })); redraw(legend);
+        if (S.found.size === 4) finish();
+      });
+    });
+  }
+  setTimeout(() => { if (!finished) giveBtn = makePanel(g, { w: 1.1, h: .22, pos: [0, .9, .1], draw: drawAction('BULAMADIM, GÖSTER', false), onClick: finish }); }, 10000);
+}
+
+async function finale() {
+  const words = [['DUR', -48, 'Garip bir şey olunca hemen cevap verme.'], ['DÜŞÜN', 0, 'Bu kişi kim? Neden bunu istiyor?'], ['DANIŞ', 48, 'Güvendiğin bir yetişkine söyle.']];
+  for (const [w, deg, sub] of words) {
+    guide(deg);
+    const g = group(deg);
+    makePanel(g, { w: 1.2, h: .78, ppm: 500, pos: [0, 1.85, 0], draw: (c, W, H) => {
+      frame(c, W, H);
+      txt(c, w, W / 2, 230, { size: 170, weight: 700, font: F.disp, color: C.hud, align: 'center' });
+      wrap(c, sub, W / 2, 310, W - 60, 34, { size: 28, weight: 700, align: 'center' });
+    } });
+    const at = posOf(deg); Sfx.tone(392 + words.findIndex(x => x[0] === w) * 131, .5, { type: 'triangle', vol: .12, at });
+    await waitForLook(deg, { within: 28, timeout: 4500 }); await wait(1300);
+  }
+  guide(0);
+  const g = group(0, 2.3);
+  makePanel(g, { w: 2.0, h: .44, ppm: 500, pos: [0, 1.1, 0], draw: (c, W, H) => {
+    frame(c, W, H, { accent: C.safe });
+    txt(c, 'YARDIM AL', 36, 58, { size: 28, weight: 700, font: F.disp, color: C.safe });
+    txt(c, 'guvenlinet.org.tr', 36, 116, { size: 34, weight: 800 }); txt(c, 'Güvenli İnternet Merkezi', 36, 152, { size: 22, weight: 600, color: C.sand });
+    txt(c, 'ihbarweb.org.tr', 380, 116, { size: 34, weight: 800 }); txt(c, 'Zararlı içerik bildir', 380, 152, { size: 22, weight: 600, color: C.sand });
+    txt(c, '112', 700, 116, { size: 34, weight: 800 }); txt(c, 'Acil durumda', 700, 152, { size: 22, weight: 600, color: C.sand });
+  } });
+  S.badges.add('dur'); Sfx.badge();
+  setTimeout(() => makePanel(g, { w: 1.0, h: .22, pos: [0, .7, .05], draw: drawAction('GÖREVİ BİTİR'), onClick: async () => { await fadeAll(); end(); } }), 1200);
+}
+
+const BADGES = [
+  { id: 'bayrak', n: 'Bayrak Ustası', kind: 'warn', tone: C.danger },
+  { id: 'guven', n: 'Güvenli Liman', kind: 'shield', tone: C.safe },
+  { id: 'yz', n: 'YZ Dedektifi', kind: 'check', tone: C.link },
+  { id: 'dur', n: 'Dur Düşün Danış', kind: 'lock', tone: C.hud }
+];
+function drawEnd(c, W, H) {
+  frame(c, W, H);
+  txt(c, 'GÖREV TAMAMLANDI', 46, 84, { size: 40, weight: 700, font: F.disp, color: C.hud });
+  const sw = txt(c, String(S.score), 46, 230, { size: 140, weight: 700, font: F.disp });
+  txt(c, `/ ${MAX} PUAN`, 62 + sw, 230, { size: 34, weight: 700, font: F.disp, color: C.muted });
+  BADGES.forEach((b, i) => {
+    const x = 76 + i * 128, y = 330, got = S.badges.has(b.id);
+    if (got) icon(c, b.kind, x, y, 44, b.tone);
+    else { c.beginPath(); c.arc(x, y, 44, 0, Math.PI * 2); c.lineWidth = 3; c.setLineDash([8, 8]); c.strokeStyle = '#4a5a66'; c.stroke(); c.setLineDash([]); }
+    wrap(c, b.n, x, y + 76, 120, 22, { size: 19, weight: 700, color: got ? C.text : '#5d6872', align: 'center' });
+  });
+  c.fillStyle = C.line; c.fillRect(545, 50, 3, 410);
+  txt(c, 'AKILDA KALSIN', 584, 84, { size: 30, weight: 700, font: F.disp, color: C.muted });
+  const rules = ['İnternette herkes göründüğü kişi değildir.', 'Sır, hediye, kişisel bilgi, başka uygulama: kırmızı bayrak.', 'Fotoğraf, ses ve video sahte olabilir.', 'Ne olursa olsun, güvendiğin yetişkine söyle.'];
+  let y = 134;
+  rules.forEach((r, i) => { txt(c, String(i + 1), 584, y + 6, { size: 40, weight: 700, font: F.disp, color: C.hud }); y = wrap(c, r, 628, y, W - 672, 36, { size: 26, weight: 700 }) + 46; });
+  rr(c, 46, H - 104, W - 92, 64, 12); c.fillStyle = 'rgba(255,255,255,.05)'; c.fill();
+  txt(c, 'Sunucuya geçiş: "Ece_12 gerçekte kim olabilir?"', 70, H - 72, { size: 25, weight: 600, color: C.sand, base: 'middle' });
+}
+function end() {
+  guide(0);
+  if (S.score >= 200) Sfx.badge(); else Sfx.good();
+  const g = group(0);
+  makePanel(g, { w: 2.1, h: 1.3, ppm: 520, pos: [0, 1.66, 0], draw: drawEnd });
+  setTimeout(() => makePanel(g, { w: .95, h: .24, pos: [0, .82, .05], draw: drawAction('TEKRAR OYNA'), onClick: () => startGame() }), 600);
+}
+
+/* ---------- environment ---------- */
+function buildWorld(scene) {
+  const sc = document.createElement('canvas'); sc.width = 8; sc.height = 512; const sg = sc.getContext('2d');
+  const gr = sg.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, '#1d2f4d'); gr.addColorStop(.32, '#4b5f86'); gr.addColorStop(.47, '#e48a62'); gr.addColorStop(.5, '#f6c27a'); gr.addColorStop(.56, '#d99a6e'); gr.addColorStop(1, '#2d3a40');
+  sg.fillStyle = gr; sg.fillRect(0, 0, 8, 512);
+  const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace;
+  scene.object3D.add(new THREE.Mesh(new THREE.SphereGeometry(90, 32, 16), new THREE.MeshBasicMaterial({ map: st, side: THREE.BackSide, fog: false })));
+  const sun = new THREE.Mesh(new THREE.CircleGeometry(5, 32), new THREE.MeshBasicMaterial({ color: '#ffe2b0', fog: false }));
+  sun.position.set(38, 6, -72); sun.lookAt(0, 1.6, 0); scene.object3D.add(sun);
+  const w = document.getElementById('world');
+  prim(w, 'a-circle', { radius: 85, rotation: '-90 0 0', position: '0 -0.05 0', material: 'color:#2f6f86; roughness:0.35; metalness:0.1' });
+  prim(w, 'a-cylinder', { radius: 11, height: .3, position: '0 -0.12 0', 'segments-radial': 28, material: 'color:#a8906a' });
+  prim(w, 'a-cylinder', { radius: 10.2, height: .3, position: '0 -0.08 0', 'segments-radial': 28, material: 'color:#cdb38a; roughness:1' });
+  prim(w, 'a-cylinder', { radius: 1.1, height: .06, position: '0 0.0 0', 'segments-radial': 24, material: 'color:#6b5a44; flatShading:true' });
+  [[-30, -55, 14, 5], [24, -60, 10, 4], [-60, -10, 12, 6], [55, -25, 16, 5], [-10, 60, 18, 6], [40, 45, 12, 4]].forEach(([x, z, r, h]) =>
+    prim(w, 'a-cone', { position: `${x} ${h / 2 - .5} ${z}`, 'radius-bottom': r, 'radius-top': r * .25, height: h, 'segments-radial': 7, material: 'color:#4f6a4a; flatShading:true' }));
+  const palm = (x, z, s, tilt) => {
+    const p = prim(w, 'a-entity', { position: `${x} 0 ${z}`, rotation: `0 ${(x * 37 + z * 11) % 360} ${tilt}`, scale: `${s} ${s} ${s}` });
+    for (let i = 0; i < 4; i++) prim(p, 'a-cylinder', { radius: .12 - i * .015, height: .9, position: `${i * .06} ${.45 + i * .85} 0`, rotation: `0 0 ${-3 - i * 2}`, material: 'color:#8a6a45; flatShading:true' });
+    for (let i = 0; i < 6; i++) prim(p, 'a-box', { width: 1.6, height: .04, depth: .38, position: '.25 3.5 0', rotation: `0 ${i * 60} -18`, material: 'color:#3f7a3a; flatShading:true' });
+  };
+  palm(-1.5, -6.5, 1, 6); palm(5.5, -7.5, 1.1, -7); palm(7, 2, .9, 4); palm(-7, 1.5, 1, 5); palm(2.5, 7, .9, -4); palm(-4.5, 6.5, 1, 6);
+  [[3.6, -4.2, .35], [5.5, 4, .5], [-2.2, 5, .4], [0, 6.5, .6]].forEach(([x, z, r]) => prim(w, 'a-dodecahedron', { radius: r, position: `${x} ${r * .4} ${z}`, material: 'color:#8e8a80; flatShading:true' }));
+  const crate = prim(w, 'a-entity', { position: '3.4 0 -5.6', rotation: '0 -30 0' });
+  prim(crate, 'a-box', { width: .9, height: .9, depth: .9, position: '0 .45 0', material: 'color:#b8432f; flatShading:true' });
+  prim(crate, 'a-box', { width: .92, height: .12, depth: .92, position: '0 .62 0', material: 'color:#e8dcc0' });
+  prim(crate, 'a-sphere', { radius: .9, 'theta-length': 70, position: '-.9 .05 .3', rotation: '0 0 80', material: 'color:#e8e2d2; side:double; flatShading:true' });
+  const plane = prim(w, 'a-entity', { position: '-80 26 -60', animation: 'property: position; to: 80 26 -60; dur: 95000; loop: true; easing: linear' });
+  prim(plane, 'a-cylinder', { radius: .7, height: 7, rotation: '0 0 90', material: 'color:#8b949b; flatShading:true' });
+  prim(plane, 'a-box', { width: 1.6, height: .15, depth: 9, material: 'color:#7a838a; flatShading:true' });
+  // other players far away on the beach, walking slowly back and forth
+  [[-14, 18, 26000], [16, 14, 31000], [20, -16, 28000]].forEach(([x, z, dur], i) => {
+    const pl = prim(w, 'a-entity', { position: `${x} 0 ${z}`, animation: `property: position; to: ${x + (i % 2 ? 4 : -4)} 0 ${z + 3}; dir: alternate; loop: true; dur: ${dur}; easing: easeInOutSine` });
+    prim(pl, 'a-cylinder', { radius: .18, height: 1.1, position: '0 .55 0', material: `color:${['#56663f', '#3d5a80', '#7a4a3a'][i]}; flatShading:true` });
+    prim(pl, 'a-sphere', { radius: .16, position: '0 1.3 0', material: 'color:#d9a77c; flatShading:true' });
+  });
+}
+
+
+/* ---------- guide arrow ---------- */
+let guideEl;
+function guide(deg) { if (guideEl && guideEl.components.panel) guideEl.components.panel.state.target = deg; }
+function drawGuide(c, W, H, p) {
+  const d = p.state.diff || 0, back = Math.abs(d) > 120, right = d > 0;
+  rr(c, 4, 4, W - 8, H - 8, H / 2 - 4); c.fillStyle = 'rgba(16,22,30,.9)'; c.fill(); c.lineWidth = 4; c.strokeStyle = C.hud; c.stroke();
+  const label = back ? 'ARKANA DÖN' : (right ? 'SAĞINA BAK' : 'SOLUNA BAK');
+  txt(c, label, W / 2 + (right ? -20 : 20), H / 2 + 2, { size: 36, weight: 700, font: F.disp, color: C.hud, align: 'center', base: 'middle' });
+  c.fillStyle = C.hud; const ax = right ? W - 46 : 46, s = right ? 1 : -1;
+  c.beginPath(); c.moveTo(ax + s * 18, H / 2); c.lineTo(ax - s * 10, H / 2 - 20); c.lineTo(ax - s * 10, H / 2 + 20); c.closePath(); c.fill();
+}
+AFRAME.registerComponent('guide-tick', {
+  tick() {
+    if (!guideEl || !guideEl.components.panel) return;
+    const p = guideEl.components.panel, t = p.state.target;
+    const show = t !== null && t !== undefined && Math.abs(angDiff(t, lookYaw())) > 38;
+    guideEl.object3D.visible = show;
+    if (!show) return;
+    const d = angDiff(t, lookYaw()), side = d > 0 ? 1 : -1;
+    if (side !== p.state.side || (Math.abs(d) > 120) !== p.state.back) { p.state.side = side; p.state.back = Math.abs(d) > 120; p.state.diff = d; p.redraw(); }
+    guideEl.object3D.position.x = side * .16;
+  }
+});
+
+/* ---------- boot ---------- */
+window.addEventListener('DOMContentLoaded', () => {
+  const scene = document.querySelector('a-scene');
+  const $ = id => document.getElementById(id);
+  const status = $('vrStatus');
+  async function fontsReady() {
+    try { await Promise.race([Promise.all(["700 40px 'Chakra Petch'", "600 40px 'Chakra Petch'", "600 40px 'Inter'", "800 40px 'Inter'", "400 40px 'Inter'"].map(f => document.fonts.load(f))), wait(3000)]); } catch (_) {}
+  }
+  const ready = new Promise(res => { if (scene.hasLoaded) res(); else scene.addEventListener('loaded', res); }).then(fontsReady).then(() => {
+    buildWorld(scene); buildPoles($('world')); buildAdult($('world'));
+    guideEl = makePanel($('cam'), { w: .6, h: .12, pos: [0, -.3, -1.1], draw: drawGuide, fade: false, state: { target: null }, onReady: el => { el.object3D.renderOrder = 999; el.object3D.visible = false; } });
+  });
+  scene.addEventListener('enter-vr', () => {
+    setTimeout(() => {
+      const v = new THREE.Vector3(); scene.camera.getWorldPosition(v);
+      $('stage').object3D.position.y = Math.max(-.6, Math.min(.3, v.y - 1.6));
+    }, 900);
+  });
+  scene.addEventListener('exit-vr', () => { $('stage').object3D.position.y = 0; $('ctrl').hidden = false; });
+  window.addEventListener('wheel', e => {
+    if (!$('start').hidden) return;
+    const cam = $('cam'); const f = Math.max(38, Math.min(80, (cam.getAttribute('camera').fov || 72) + Math.sign(e.deltaY) * 4));
+    cam.setAttribute('camera', 'fov', f);
+  }, { passive: true });
+  if (navigator.xr && navigator.xr.isSessionSupported) {
+    navigator.xr.isSessionSupported('immersive-vr').then(ok => {
+      $('btnVR').disabled = !ok;
+      status.textContent = ok ? 'Bu cihaz VR destekliyor. Gözlükte başlatabilirsiniz.' : 'Bu cihazda VR yok. Ekranda oynayın ya da sayfayı Quest tarayıcısında açın.';
+    }).catch(() => { status.textContent = 'VR desteği okunamadı. Ekranda oynayabilirsiniz.'; });
+  } else status.textContent = 'Bu tarayıcıda VR yok. Ekranda oynayın ya da sayfayı Quest tarayıcısında açın.';
+  async function begin(vr) {
+    Sfx.init(); await ready;
+    if (vr) { try { await scene.enterVR(); } catch (e) { status.textContent = 'VR bu sayfada açılamadı. Oyunu Quest tarayıcısında kendi adresinden açın ya da ekranda oynayın.'; return; } }
+    $('start').hidden = true; $('ctrl').hidden = vr; $('hint').hidden = vr;
+    if (!vr) setTimeout(() => $('hint').hidden = true, 9000);
+    startGame();
+  }
+  $('btnVR').addEventListener('click', () => begin(true));
+  $('btnScreen').addEventListener('click', () => begin(false));
+  $('btnRestart').addEventListener('click', () => startGame());
+  $('btnSound').addEventListener('click', e => { Sfx.setOn(!Sfx.on); e.currentTarget.textContent = Sfx.on ? 'Ses: Açık' : 'Ses: Kapalı'; });
+});
+</script>
+
+<a-scene renderer="colorManagement: true; antialias: true; foveationLevel: 1; logarithmicDepthBuffer: false" xr-mode-ui="enabled: false"
+         fog="type: linear; color: #d99a6e; near: 28; far: 85" background="color: #2d3a40" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .clickable; far: 20" ear guide-tick>
+  <a-entity light="type: hemisphere; color: #ffe9c9; groundColor: #3b4a5a; intensity: 1.0"></a-entity>
+    <a-entity light="type: directional; color: #ffd2a0; intensity: 0.9" position="3 5 2"></a-entity>
+  <a-entity id="world"></a-entity>
+  <a-entity id="stage"><a-entity id="fixed"></a-entity><a-entity id="ui"></a-entity></a-entity>
+  <a-entity id="rig">
+    <a-entity id="cam" camera="fov: 72; near: 0.05; far: 300" position="0 1.6 0" look-controls="pointerLockEnabled: false; magicWindowTrackingEnabled: false" wasd-controls="enabled: false"></a-entity>
+    <a-entity laser-controls="hand: left" raycaster="objects: .clickable; far: 10; lineColor: #f2c230; lineOpacity: 0.85"></a-entity>
+    <a-entity laser-controls="hand: right" raycaster="objects: .clickable; far: 10; lineColor: #f2c230; lineOpacity: 0.85"></a-entity>
+  </a-entity>
+</a-scene>
+
+</body>
+</html>

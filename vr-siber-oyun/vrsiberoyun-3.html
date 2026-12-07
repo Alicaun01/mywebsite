@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sınıf Grubundaki Fotoğraf | VR Siber Oyun - Ali Caner ALUN</title>
+<meta name="description" content="Senaryo 3: Siber zorbalık ve dijital ayak izi. WebXR destekli 360° VR siber güvenlik farkındalık oyunu.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#121a22">
+<link rel="canonical" href="https://alicaneralun.com.tr/vr-siber-oyun/vrsiberoyun-3.html">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Sınıf Grubundaki Fotoğraf | VR Siber Oyun">
+<meta property="og:description" content="Senaryo 3: Siber zorbalık ve dijital ayak izi. VR gözlükte veya ekranda oynayın.">
+<meta property="og:url" content="https://alicaneralun.com.tr/vr-siber-oyun/vrsiberoyun-3.html">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;600;800&display=swap">
+<style>
+  /* Layout: full-bleed 360° bedroom; one start card floats over it, then steps aside. */
+  :root {
+    --ink: #121a22;
+    --panel: rgba(16, 22, 30, 0.9);
+    --line: #344250;
+    --sand: #d9cdb4;
+    --hud: #f2c230;
+    --text: #f2efe4;
+    --muted: #a3aeb8;
+    --display: 'Chakra Petch', 'Arial Narrow', 'Segoe UI', sans-serif;
+    --body: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+    color-scheme: dark;
+  }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { background: var(--ink); color: var(--text); font-family: var(--body); overflow: hidden; }
+  #start {
+    position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+    padding-block: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    background: linear-gradient(180deg, rgba(18,26,34,0.35), rgba(18,26,34,0.86));
+    overflow-y: auto;
+  }
+  .card {
+    width: min(580px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 28px 28px 22px; position: relative; display: grid; gap: 16px; backdrop-filter: blur(6px);
+  }
+  .card::before, .card::after { content: ""; position: absolute; width: 26px; height: 26px; border: 3px solid var(--hud); }
+  .card::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; border-top-left-radius: 14px; }
+  .card::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; border-bottom-right-radius: 14px; }
+  .eyebrow { font-family: var(--display); font-weight: 600; letter-spacing: .12em; font-size: 12px; color: var(--muted); text-transform: uppercase; }
+  .back-link { font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--sand); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; width: fit-content; opacity: .85; transition: opacity .15s ease, color .15s ease; }
+  .back-link:hover { opacity: 1; color: var(--hud); }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(34px, 7vw, 48px); line-height: 1; margin: 0; color: var(--hud); text-wrap: balance; }
+  .lead { margin: 0; font-size: 16px; line-height: 1.55; color: var(--sand); max-width: 62ch; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  button {
+    font: 700 16px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; border-radius: 8px; padding: 14px 18px;
+    cursor: pointer; border: 2px solid var(--hud); background: transparent; color: var(--hud); transition: transform .12s ease;
+  }
+  button.primary { background: var(--hud); color: var(--ink); }
+  button:hover { transform: translateY(-1px); }
+  button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+  button[disabled] { opacity: .4; cursor: not-allowed; transform: none; }
+  #vrStatus { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.5; }
+  details { border-top: 1px solid var(--line); padding-top: 12px; }
+  summary { cursor: pointer; font-family: var(--display); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; color: var(--sand); }
+  details ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px; line-height: 1.5; }
+  details b { color: var(--hud); font-weight: 600; }
+  #ctrl { position: fixed; z-index: 15; display: flex; gap: 8px; top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); }
+  #ctrl button { padding: 10px 12px; font-size: 13px; background: rgba(16,22,30,.78); }
+  #hint { position: fixed; z-index: 15; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-size: 13px; color: var(--sand); background: rgba(16,22,30,.7); padding: 8px 12px; border-radius: 8px; white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+</style>
+
+</head>
+<body>
+<div id="start">
+  <div class="card">
+    <a href="index.html" class="back-link">← Tüm Senaryolar</a>
+    <div class="eyebrow">Senaryo 3 · Siber zorbalık + dijital ayak izi</div>
+    <h1>Sınıf Grubundaki Fotoğraf</h1>
+    <p class="lead">Teneffüs. Herkes telefonunda. Sınıf grubuna bir fotoğraf düşmek üzere. Arkanda, köşede Deniz oturuyor.</p>
+    <div class="row">
+      <button id="btnVR" class="primary" disabled>VR gözlükte başlat</button>
+      <button id="btnScreen">Ekranda başlat</button>
+    </div>
+    <p id="vrStatus">VR desteği kontrol ediliyor…</p>
+    <details>
+      <summary>Sunucu notları</summary>
+      <ul>
+        <li><b>Süre:</b> Yaklaşık 4-5 dakika. Bir öğrenci için oturumu 7 dakikayla sınırlayın.</li>
+        <li><b>Oturuş:</b> Öğrenci dönmeyen, tekerleksiz bir sandalyede oturur. Quest'te sınırı "Sabit" moda alın.</li>
+        <li><b>Kontrol:</b> Kumandanın ışınını hedefe tutup tetiğe basın. Ekranda fareyle sürükleyerek bakın, tıklayarak seçin, tekerlekle yakınlaşın.</li>
+        <li><b>Konfor:</b> Oyun öğrenciyi hiç hareket ettirmez. Gülme sesleri kısık tutuldu, yanıp sönen ışık yoktur.</li>
+        <li><b>Hassasiyet:</b> Fotoğraftaki Deniz kurgudur. Sınıfta gerçek bir öğrenciye benzetme yapılmasına izin vermeyin.</li>
+        <li><b>Yön okları:</b> Bir şey görüş alanının dışındaysa altta küçük bir ok çıkar.</li>
+        <li><b>Sınıf oylaması:</b> Seçeneklerde öğrenci seçmeden önce sınıfa el kaldırtın.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<div id="ctrl" hidden>
+  <button type="button" onclick="location.href='index.html'">Senaryolar</button>
+  <button id="btnRestart">Baştan</button>
+  <button id="btnSound">Ses: Açık</button>
+</div>
+<div id="hint" hidden>Sürükleyerek etrafa bak · Tekerlekle yakınlaş</div>
+
+<script src="https://cdn.jsdelivr.net/npm/aframe@1.6.0/dist/aframe-v1.6.0.min.js"></script>
+<script>
+/* ---------- palette ---------- */
+const C = {
+  panel: 'rgba(16,22,30,0.93)', panelSolid: '#10161e', line: '#344250',
+  hud: '#f2c230', text: '#f2efe4', muted: '#a3aeb8', sand: '#d9cdb4',
+  danger: '#e0533d', dangerDim: '#7a2b22', safe: '#4cc38a', link: '#6cb8ff', blue: '#3d7be0', me: '#2f6b4f', them: '#2a3440'
+};
+const F = { disp: "'Chakra Petch', 'Arial Narrow', sans-serif", body: "'Inter', 'Segoe UI', Arial, sans-serif" };
+const P = (deg, y, R = 2.45) => { const r = deg * Math.PI / 180; return { pos: [R * Math.sin(r), y, -R * Math.cos(r)], rot: -deg }; };
+
+/* ---------- tween ---------- */
+const tweens = [];
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const easeBack = p => { const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const linear = p => p;
+function tween(dur, fn, ease = easeOut) { return new Promise(res => tweens.push({ t: 0, dur, fn, ease, res })); }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+AFRAME.registerSystem('tweener', {
+  tick(time, dt) {
+    const step = Math.min(dt || 16, 100);
+    for (let i = tweens.length - 1; i >= 0; i--) {
+      const tw = tweens[i]; tw.t += step; const p = Math.min(1, tw.t / tw.dur);
+      tw.fn(tw.ease(p)); if (p >= 1) { tweens.splice(i, 1); tw.res(); }
+    }
+  }
+});
+
+/* ---------- sound, placed in space ---------- */
+const Sfx = {
+  ctx: null, master: null, on: true,
+  init() {
+    if (this.ctx) { this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = .8;
+    this.master.connect(this.ctx.destination); this.ambient();
+  },
+  out(at) {
+    if (!at) return this.master;
+    const pn = this.ctx.createPanner(); pn.panningModel = 'HRTF'; pn.distanceModel = 'inverse'; pn.refDistance = 1.5; pn.rolloffFactor = .5;
+    if (pn.positionX) { pn.positionX.value = at[0]; pn.positionY.value = at[1]; pn.positionZ.value = at[2]; } else pn.setPosition(...at);
+    pn.connect(this.master); return pn;
+  },
+  tone(freq, dur, { type = 'sine', vol = .15, delay = 0, slide = 0, at = null } = {}) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(this.out(at)); o.start(t); o.stop(t + dur + .05);
+  },
+  noiseBuf(sec) {
+    const b = this.ctx.createBuffer(1, this.ctx.sampleRate * sec, this.ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b;
+  },
+  whoosh({ at = null, vol = .1 } = {}) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    s.buffer = this.noiseBuf(.7); f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(2600, t + .5);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .08); g.gain.exponentialRampToValueAtTime(.0001, t + .6);
+    s.connect(f); f.connect(g); g.connect(this.out(at)); s.start(t); s.stop(t + .7);
+  },
+  ambient() {
+    // quiet room tone and a far-away street, very soft
+    const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    s.buffer = this.noiseBuf(4); s.loop = true; f.type = 'lowpass'; f.frequency.value = 300; g.gain.value = .025;
+    s.connect(f); f.connect(g); g.connect(this.master); s.start();
+  },
+  buzz(at) { for (let i = 0; i < 2; i++) this.tone(150, .22, { type: 'square', vol: .06, delay: i * .32, at }); },
+  pop(at) { this.tone(880, .08, { vol: .12, type: 'triangle', at }); this.tone(1320, .12, { vol: .1, type: 'triangle', delay: .05, at }); },
+  send(at) { this.tone(600, .07, { vol: .08, type: 'triangle', at, slide: 500 }); },
+  hover() { this.tone(2200, .04, { vol: .03, type: 'triangle' }); },
+  click() { this.tone(1150, .06, { vol: .07, type: 'square' }); },
+  good(at) { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .3, { vol: .12, type: 'triangle', delay: i * .09, at })); },
+  badge(at) { this.good(at); [1568, 2093].forEach((f, i) => this.tone(f, .5, { vol: .05, delay: .4 + i * .08, at })); },
+  bad(at) { this.tone(330, .35, { type: 'sawtooth', vol: .05, slide: -120, at }); this.tone(247, .55, { type: 'sawtooth', vol: .05, delay: .28, slide: -90, at }); },
+  alarm(at) { for (let i = 0; i < 3; i++) { this.tone(660, .16, { type: 'square', vol: .05, delay: i * .32, at }); this.tone(520, .16, { type: 'square', vol: .05, delay: i * .32 + .16, at }); } },
+  adpop(at) { this.tone(1046, .09, { vol: .09, type: 'square', at }); this.tone(1568, .14, { vol: .07, type: 'square', delay: .08, at }); },
+  coin(at) { this.tone(1500 + Math.random() * 400, .05, { vol: .045, type: 'triangle', at }); },
+  beep(at) { this.tone(1200 + Math.random() * 600, .05, { vol: .05, type: 'square', at }); },
+  crack(at) { this.tone(220, .3, { type: 'sawtooth', vol: .06, slide: -100, at }); this.tone(1760, .1, { type: 'square', vol: .04, at }); },
+  giveup(at) { this.tone(500, .5, { type: 'triangle', vol: .08, slide: -300, at }); },
+  setOn(v) { this.on = v; if (this.master) this.master.gain.value = v ? .8 : 0; }
+};
+AFRAME.registerComponent('ear', {
+  init() { this.p = new THREE.Vector3(); this.d = new THREE.Vector3(); this.u = new THREE.Vector3(); this.q = new THREE.Quaternion(); },
+  tick() {
+    if (!Sfx.ctx || !this.el.camera) return;
+    const cam = this.el.camera, L = Sfx.ctx.listener;
+    cam.getWorldPosition(this.p); cam.getWorldDirection(this.d); this.u.set(0, 1, 0).applyQuaternion(cam.getWorldQuaternion(this.q));
+    if (L.positionX) {
+      L.positionX.value = this.p.x; L.positionY.value = this.p.y; L.positionZ.value = this.p.z;
+      L.forwardX.value = this.d.x; L.forwardY.value = this.d.y; L.forwardZ.value = this.d.z;
+      L.upX.value = this.u.x; L.upY.value = this.u.y; L.upZ.value = this.u.z;
+    } else { L.setPosition(this.p.x, this.p.y, this.p.z); L.setOrientation(this.d.x, this.d.y, this.d.z, this.u.x, this.u.y, this.u.z); }
+  }
+});
+
+/* ---------- gaze helpers ---------- */
+const _v = new THREE.Vector3();
+function lookYaw() { const cam = document.querySelector('a-scene').camera; if (!cam) return 0; cam.getWorldDirection(_v); return Math.atan2(_v.x, -_v.z) * 180 / Math.PI; }
+const angDiff = (a, b) => { let d = a - b; while (d > 180) d -= 360; while (d < -180) d += 360; return d; };
+function waitForLook(deg, { within = 32, timeout = 6000 } = {}) {
+  return new Promise(res => {
+    const t0 = Date.now();
+    const iv = setInterval(() => { if (Math.abs(angDiff(deg, lookYaw())) < within || Date.now() - t0 > timeout) { clearInterval(iv); res(); } }, 120);
+  });
+}
+
+/* ---------- canvas helpers ---------- */
+function rr(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function txt(c, s, x, y, { size = 32, weight = 600, font = F.body, color = C.text, align = 'left', base = 'alphabetic' } = {}) {
+  c.font = `${weight} ${size}px ${font}`; c.fillStyle = color; c.textAlign = align; c.textBaseline = base; c.fillText(s, x, y);
+  return c.measureText(s).width;
+}
+function lines(c, s, maxW, { size = 32, weight = 600, font = F.body } = {}) {
+  c.font = `${weight} ${size}px ${font}`; const out = [];
+  s.split('\n').forEach(par => {
+    let line = '';
+    par.split(' ').forEach(w => { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; });
+    out.push(line);
+  });
+  return out;
+}
+function wrap(c, s, x, y, maxW, lh, o = {}) { const ls = lines(c, s, maxW, o); ls.forEach((l, i) => txt(c, l, x, y + i * lh, o)); return y + (ls.length - 1) * lh; }
+function frame(c, W, H, { accent = C.hud, bg = C.panel, r = 22 } = {}) {
+  rr(c, 4, 4, W - 8, H - 8, r); c.fillStyle = bg; c.fill(); c.lineWidth = 3; c.strokeStyle = C.line; c.stroke();
+  c.strokeStyle = accent; c.lineWidth = 7; c.lineCap = 'round'; const L = 38, m = 6;
+  [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(([x, y, sx, sy]) => { c.beginPath(); c.moveTo(x, y + sy * L); c.lineTo(x, y); c.lineTo(x + sx * L, y); c.stroke(); });
+}
+function gem(c, x, y, s, col = '#5fd3ff') {
+  c.beginPath(); c.moveTo(x, y - s); c.lineTo(x + s * .8, y - s * .25); c.lineTo(x, y + s); c.lineTo(x - s * .8, y - s * .25); c.closePath(); c.fillStyle = col; c.fill();
+  c.beginPath(); c.moveTo(x - s * .8, y - s * .25); c.lineTo(x + s * .8, y - s * .25); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.stroke();
+}
+function glyph(c, kind, x, y, r, col) {
+  // simple line icons drawn in col
+  c.strokeStyle = col; c.fillStyle = col; c.lineWidth = r * .14; c.lineCap = 'round'; c.lineJoin = 'round';
+  if (kind === 'person') { c.beginPath(); c.arc(x, y - r * .3, r * .3, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(x, y + r * .65, r * .58, Math.PI, 0); c.fill(); }
+  if (kind === 'camera') { rr(c, x - r * .7, y - r * .4, r * 1.4, r * .95, r * .15); c.fill(); c.beginPath(); c.arc(x, y + r * .08, r * .3, 0, Math.PI * 2); c.fillStyle = C.panelSolid; c.fill(); c.fillStyle = col; rr(c, x - r * .25, y - r * .6, r * .5, r * .25, r * .06); c.fill(); }
+  if (kind === 'mic') { rr(c, x - r * .22, y - r * .7, r * .44, r * .85, r * .22); c.fill(); c.beginPath(); c.arc(x, y - r * .05, r * .42, 0, Math.PI); c.stroke(); c.beginPath(); c.moveTo(x, y + r * .38); c.lineTo(x, y + r * .7); c.stroke(); }
+  if (kind === 'msg') { rr(c, x - r * .7, y - r * .55, r * 1.4, r * .95, r * .2); c.fill(); c.beginPath(); c.moveTo(x - r * .3, y + r * .38); c.lineTo(x - r * .45, y + r * .7); c.lineTo(x + r * .05, y + r * .38); c.fill(); }
+  if (kind === 'lock') { rr(c, x - r * .5, y - r * .1, r, r * .75, r * .12); c.fill(); c.beginPath(); c.arc(x, y - r * .15, r * .32, Math.PI, 0); c.stroke(); }
+  if (kind === 'file') { c.beginPath(); c.moveTo(x - r * .5, y - r * .7); c.lineTo(x + r * .2, y - r * .7); c.lineTo(x + r * .5, y - r * .4); c.lineTo(x + r * .5, y + r * .7); c.lineTo(x - r * .5, y + r * .7); c.closePath(); c.fill(); }
+}
+function icon(c, kind, x, y, r, tone) {
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = tone; c.fill();
+  c.strokeStyle = C.panelSolid; c.fillStyle = C.panelSolid; c.lineWidth = r * .16; c.lineCap = 'round'; c.lineJoin = 'round';
+  if (kind === 'check') { c.beginPath(); c.moveTo(x - r * .42, y + r * .02); c.lineTo(x - r * .1, y + r * .34); c.lineTo(x + r * .45, y - r * .3); c.stroke(); }
+  if (kind === 'cross') { c.beginPath(); c.moveTo(x - r * .32, y - r * .32); c.lineTo(x + r * .32, y + r * .32); c.moveTo(x + r * .32, y - r * .32); c.lineTo(x - r * .32, y + r * .32); c.stroke(); }
+  if (kind === 'warn') { c.beginPath(); c.moveTo(x, y - r * .45); c.lineTo(x, y + r * .1); c.stroke(); c.beginPath(); c.arc(x, y + r * .36, r * .09, 0, Math.PI * 2); c.fill(); }
+  if (kind === 'lock') { rr(c, x - r * .42, y - r * .05, r * .84, r * .6, r * .1); c.fill(); c.beginPath(); c.arc(x, y - r * .1, r * .27, Math.PI, 0); c.stroke(); }
+  if (kind === 'shield') { c.beginPath(); c.moveTo(x, y - r * .55); c.lineTo(x + r * .45, y - r * .35); c.lineTo(x + r * .4, y + r * .15); c.quadraticCurveTo(x + r * .25, y + r * .45, x, y + r * .58); c.quadraticCurveTo(x - r * .25, y + r * .45, x - r * .4, y + r * .15); c.lineTo(x - r * .45, y - r * .35); c.closePath(); c.fill(); }
+  if (kind === 'key') { c.beginPath(); c.arc(x - r * .2, y, r * .22, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(x, y); c.lineTo(x + r * .48, y); c.moveTo(x + r * .32, y); c.lineTo(x + r * .32, y + r * .2); c.stroke(); }
+  if (kind === 'phone') { rr(c, x - r * .3, y - r * .5, r * .6, r, r * .1); c.lineWidth = r * .12; c.stroke(); c.beginPath(); c.arc(x, y + r * .35, r * .06, 0, Math.PI * 2); c.fill(); }
+}
+
+/* ---------- panel component ---------- */
+AFRAME.registerComponent('panel', {
+  schema: { w: { default: 1 }, h: { default: 1 }, ppm: { default: 560 }, top: { default: true } },
+  init() {
+    const d = this.data; this.W = Math.round(d.w * d.ppm); this.H = Math.round(d.h * d.ppm);
+    this.canvas = document.createElement('canvas'); this.canvas.width = this.W; this.canvas.height = this.H;
+    this.ctx = this.canvas.getContext('2d');
+    this.tex = new THREE.CanvasTexture(this.canvas); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 8;
+    this.mat = new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthWrite: false, depthTest: !d.top, fog: false });
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(d.w, d.h), this.mat);
+    if (d.top) this.mesh.renderOrder = 10;
+    this.el.setObject3D('mesh', this.mesh); this.fn = null; this.hover = false; this.state = {};
+  },
+  draw(fn) { this.fn = fn; this.redraw(); },
+  redraw() { if (!this.fn) return; const c = this.ctx; c.clearRect(0, 0, this.W, this.H); c.save(); this.fn(c, this.W, this.H, this); c.restore(); this.tex.needsUpdate = true; },
+  remove() { this.tex.dispose(); this.mat.dispose(); this.mesh.geometry.dispose(); this.el.removeObject3D('mesh'); }
+});
+let inputLock = false;
+function makePanel(parent, { w, h, ppm = 560, pos = [0, 1.6, 0], rot = 0, draw, onClick, fade = true, state = {}, onReady = null, top = true }) {
+  const el = document.createElement('a-entity');
+  el.classList.add('pnl');
+  el.setAttribute('panel', { w, h, ppm, top });
+  el.setAttribute('position', pos.join(' '));
+  el.setAttribute('rotation', `0 ${rot} 0`);
+  if (onClick) el.classList.add('clickable');
+  let _res; el.ready = new Promise(r => _res = r);
+  el.addEventListener('loaded', () => {
+    const p = el.components.panel; Object.assign(p.state, state); p.draw(draw);
+    if (fade) { p.mat.opacity = 0; el.object3D.scale.setScalar(.96); tween(300, k => { p.mat.opacity = k; el.object3D.scale.setScalar(.96 + .04 * k); }); }
+    if (onReady) onReady(el);
+    _res(el);
+  });
+  if (onClick) {
+    el.addEventListener('mouseenter', e => {
+      const p = el.components.panel; if (!p || !el.classList.contains('clickable')) return; p.hover = true; p.redraw(); Sfx.hover(); el.object3D.scale.setScalar(1.035);
+      try { e.detail.cursorEl.components['tracked-controls'].controller.gamepad.hapticActuators[0].pulse(.25, 25); } catch (_) {}
+    });
+    el.addEventListener('mouseleave', () => { const p = el.components.panel; if (!p) return; p.hover = false; p.redraw(); el.object3D.scale.setScalar(1); });
+    el.addEventListener('click', () => {
+      if (inputLock || !el.classList.contains('clickable')) return; inputLock = true; setTimeout(() => inputLock = false, 450);
+      Sfx.click(); onClick(el);
+    });
+  }
+  parent.appendChild(el);
+  return el;
+}
+function group(deg, R = 2.45) {
+  const g = document.createElement('a-entity'), p = P(deg, 0, R);
+  g.setAttribute('position', p.pos.join(' ')); g.setAttribute('rotation', `0 ${p.rot} 0`);
+  document.getElementById('ui').appendChild(g); return g;
+}
+const redraw = el => el && el.components.panel && el.components.panel.redraw();
+const posOf = (deg, y = 1.6, R = 2.45) => P(deg, y, R).pos;
+const lock = g => [...g.querySelectorAll('.clickable')].forEach(el => el.classList.remove('clickable'));
+
+/* ---------- reusable drawings ---------- */
+function drawChoice(letter, label, tone = C.hud) {
+  return (c, W, H, p) => {
+    const hv = p.hover;
+    rr(c, 4, 4, W - 8, H - 8, 18); c.fillStyle = hv ? tone : C.panel; c.fill(); c.lineWidth = 4; c.strokeStyle = tone; c.stroke();
+    rr(c, 18, (H - 82) / 2, 82, 82, 12); c.fillStyle = hv ? C.panelSolid : tone; c.fill();
+    txt(c, letter, 59, H / 2 + 2, { size: 48, weight: 700, font: F.disp, color: hv ? tone : C.panelSolid, align: 'center', base: 'middle' });
+    const ls = lines(c, label, W - 144, { size: 31, weight: 700 }); const lh = 38, y0 = H / 2 - (ls.length - 1) * lh / 2;
+    ls.forEach((l, i) => txt(c, l, 120, y0 + i * lh, { size: 31, weight: 700, color: hv ? C.panelSolid : C.text, base: 'middle' }));
+  };
+}
+function drawAction(label, primary = true) {
+  return (c, W, H, p) => {
+    rr(c, 4, 4, W - 8, H - 8, 16);
+    c.fillStyle = primary ? (p.hover ? '#ffd95a' : C.hud) : (p.hover ? 'rgba(242,194,48,.2)' : C.panel); c.fill(); c.lineWidth = 4; c.strokeStyle = C.hud; c.stroke();
+    txt(c, label, W / 2, H / 2 + 2, { size: 36, weight: 700, font: F.disp, color: primary ? C.panelSolid : C.hud, align: 'center', base: 'middle' });
+  };
+}
+function drawBanner(label, sub, tone = C.hud) {
+  return (c, W, H) => {
+    rr(c, 4, 4, W - 8, H - 8, 14); c.fillStyle = C.panel; c.fill(); c.lineWidth = 3; c.strokeStyle = tone; c.stroke();
+    c.font = `700 38px ${F.disp}`; const w1 = c.measureText(label).width; c.font = `600 31px ${F.body}`; const w2 = sub ? c.measureText('  ·  ' + sub).width : 0;
+    const x = Math.max(24, (W - w1 - w2) / 2);
+    txt(c, label, x, H / 2 + 2, { size: 38, weight: 700, font: F.disp, color: tone, base: 'middle' });
+    if (sub) txt(c, '  ·  ' + sub, x + w1, H / 2 + 2, { size: 31, weight: 600, base: 'middle' });
+  };
+}
+function drawResult({ kind, tone, title, body, badge }) {
+  return (c, W, H) => {
+    frame(c, W, H, { accent: tone });
+    icon(c, kind, 104, 112, 58, tone);
+    txt(c, title, 192, 132, { size: 54, weight: 700, font: F.disp, color: tone });
+    wrap(c, body, 60, 236, W - 120, 48, { size: 33, weight: 600 });
+    if (badge) {
+      c.font = `700 30px ${F.disp}`; const bw = c.measureText(badge).width + 64;
+      rr(c, 60, H - 98, bw, 58, 29); c.fillStyle = tone; c.fill();
+      txt(c, badge, 92, H - 68, { size: 30, weight: 700, font: F.disp, color: C.panelSolid, base: 'middle' });
+    }
+  };
+}
+
+function prim(parent, tag, attrs) { const el = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v)); parent.appendChild(el); return el; }
+/* ---------- scenario 3: Sınıf Grubundaki Fotoğraf ---------- */
+const DIR = { front: 0, deniz: -139, denizPanel: -116 };
+const S = { run: 0, score: 0, badges: new Set(), chat: [], typing: null, laughs: 0, found: new Set(), saved: 0, mood: 'laugh' };
+const NAMES = { Arda: '#ff9a5e', Ece: '#6cd4c4', Can: '#b88cff', Zeynep: '#ff7ab0', Emir: '#9ad06c', Selin: '#6cb8ff' };
+function laugh(at) { [0, 1, 2].forEach(i => Sfx.tone(560 - i * 50, .1, { type: 'triangle', vol: .06, delay: i * .14, at })); }
+
+/* ---------- the photo (fictional cartoon) ---------- */
+const CLUES = [
+  { n: 1, rect: [228, 292, 96, 70], title: 'Okul forması ve okul adı', body: 'Herkes Deniz\'in hangi okula gittiğini öğrendi.' },
+  { n: 2, rect: [412, 34, 86, 68], title: 'Kapı numarası', body: 'Evinin tam yeri belli oldu.' },
+  { n: 3, rect: [24, 18, 232, 80], title: 'Sokak tabelası', body: 'Hangi sokakta oturduğu da.' }
+];
+function drawPhotoScene(c, x, y, w, h, { marks = new Set(), all = false } = {}) {
+  c.save(); c.translate(x, y); c.scale(w / 600, h / 420);
+  c.fillStyle = '#e9c9a0'; c.fillRect(0, 0, 600, 420);
+  c.fillStyle = '#d7b48a'; for (let i = 0; i < 9; i++) c.fillRect(0, 40 + i * 46, 600, 3);
+  // door + number
+  c.fillStyle = '#7a4a2e'; c.fillRect(380, 110, 140, 310); c.fillStyle = '#5e3822'; c.fillRect(392, 124, 116, 120); c.fillRect(392, 258, 116, 150);
+  c.beginPath(); c.arc(496, 270, 7, 0, Math.PI * 2); c.fillStyle = '#e8b923'; c.fill();
+  rr(c, 420, 44, 70, 52, 6); c.fillStyle = '#f4f1e8'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#1f3f7a'; c.stroke();
+  txt(c, '17', 455, 72, { size: 36, weight: 800, color: '#1f3f7a', align: 'center', base: 'middle' });
+  // street sign
+  rr(c, 32, 26, 216, 64, 8); c.fillStyle = '#1f4fa0'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#fff'; c.stroke();
+  txt(c, 'LALE SOKAK', 140, 60, { size: 32, weight: 800, color: '#fff', align: 'center', base: 'middle' });
+  // kid in school uniform
+  c.fillStyle = '#2d3f66'; rr(c, 130, 285, 200, 160, 40); c.fill();
+  c.fillStyle = '#f4f1e8'; c.beginPath(); c.moveTo(205, 285); c.lineTo(230, 330); c.lineTo(255, 285); c.fill();
+  rr(c, 236, 300, 80, 54, 8); c.fillStyle = '#e8b923'; c.fill();
+  txt(c, 'ATAÇ', 276, 320, { size: 20, weight: 800, color: '#2d3f66', align: 'center', base: 'middle' });
+  txt(c, 'ORTAOKULU', 276, 341, { size: 11, weight: 800, color: '#2d3f66', align: 'center', base: 'middle' });
+  c.beginPath(); c.arc(230, 205, 74, 0, Math.PI * 2); c.fillStyle = '#f0c39b'; c.fill();
+  c.beginPath(); c.arc(230, 190, 76, Math.PI * 1.05, Math.PI * 1.95); c.fillStyle = '#3a2618'; c.fill();
+  [[204, 200], [256, 200]].forEach(([ex, ey]) => { c.beginPath(); c.arc(ex, ey, 13, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.arc(ex, ey + 2, 6, 0, Math.PI * 2); c.fillStyle = '#2a1a10'; c.fill(); });
+  c.beginPath(); c.ellipse(230, 250, 11, 14, 0, 0, Math.PI * 2); c.fillStyle = '#7a3a2a'; c.fill();
+  // ice cream on the nose and in hand
+  c.fillStyle = '#ff9ac4'; c.beginPath(); c.arc(232, 222, 17, 0, Math.PI * 2); c.fill(); c.beginPath(); c.ellipse(244, 238, 6, 12, .3, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#d9a35a'; c.beginPath(); c.moveTo(318, 300); c.lineTo(346, 300); c.lineTo(332, 352); c.closePath(); c.fill();
+  c.fillStyle = '#f4f1e8'; c.beginPath(); c.arc(332, 300, 4, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#f0c39b'; c.beginPath(); c.arc(332, 342, 15, 0, Math.PI * 2); c.fill();
+  c.restore();
+  CLUES.forEach(cl => {
+    if (!(all || marks.has(cl.n))) return;
+    const [bx, by, bw, bh] = cl.rect, sx = w / 600, sy = h / 420;
+    c.lineWidth = Math.max(4, 6 * sx); c.strokeStyle = marks.has(cl.n) ? '#ff3b30' : '#ff9a8f';
+    rr(c, x + bx * sx, y + by * sy, bw * sx, bh * sy, 10); c.stroke();
+    const r = Math.max(14, 22 * sx);
+    c.beginPath(); c.arc(x + (bx + bw) * sx - 4, y + by * sy + 4, r, 0, Math.PI * 2); c.fillStyle = '#ff3b30'; c.fill();
+    txt(c, String(cl.n), x + (bx + bw) * sx - 4, y + by * sy + 6, { size: r * 1.2, weight: 700, font: F.disp, color: '#fff', align: 'center', base: 'middle' });
+  });
+}
+
+/* ---------- group chat phone ---------- */
+let phoneEl = null;
+function drawPhone(c, W, H) {
+  rr(c, 4, 4, W - 8, H - 8, 40); c.fillStyle = '#0c1117'; c.fill(); c.lineWidth = 6; c.strokeStyle = '#3a4654'; c.stroke();
+  rr(c, 18, 18, W - 36, 100, 24); c.fillStyle = '#18212b'; c.fill();
+  c.beginPath(); c.arc(76, 68, 34, 0, Math.PI * 2); c.fillStyle = '#e8b923'; c.fill();
+  txt(c, '7B', 76, 70, { size: 30, weight: 700, font: F.disp, color: '#10161e', align: 'center', base: 'middle' });
+  txt(c, '7-B Sınıf Grubu', 126, 60, { size: 34, weight: 800 });
+  txt(c, S.typing ? `${S.typing} yazıyor...` : '28 kişi · Deniz de bu grupta', 126, 96, { size: 23, weight: 600, color: S.typing ? C.hud : C.muted });
+  if (S.saved) { rr(c, W - 230, 40, 196, 52, 26); c.fillStyle = C.dangerDim; c.fill(); txt(c, `Kaydeden: ${S.saved}`, W - 132, 67, { size: 24, weight: 800, color: '#fff', align: 'center', base: 'middle' }); }
+  const maxW = W * .74, pad = 20, lh = 36, items = [];
+  S.chat.forEach(m => {
+    if (m.type === 'sys') { const ls = lines(c, m.text, W - 120, { size: 23, weight: 600 }); items.push({ m, ls, h: ls.length * 28 + 18 }); return; }
+    if (m.type === 'photo') { items.push({ m, h: 34 + 300 + 50 }); return; }
+    const ls = lines(c, m.text, maxW - pad * 2, { size: 29, weight: 600 }); items.push({ m, ls, h: (m.me ? 0 : 30) + ls.length * lh + 24 });
+  });
+  const top = 134, bottom = H - 28, gap = 12;
+  let y = bottom; for (let i = items.length - 1; i >= 0; i--) { y -= items[i].h; items[i].y = y; y -= gap; }
+  c.save(); c.beginPath(); c.rect(10, top, W - 20, bottom - top + 10); c.clip();
+  items.forEach(it => {
+    if (it.y + it.h < top) return;
+    const m = it.m;
+    if (m.type === 'sys') { it.ls.forEach((l, i) => txt(c, l, W / 2, it.y + 26 + i * 28, { size: 23, weight: 600, color: C.muted, align: 'center' })); return; }
+    if (m.type === 'photo') {
+      const bw = maxW, x = 30;
+      rr(c, x, it.y, bw, it.h, 22); c.fillStyle = C.them; c.fill();
+      txt(c, m.from, x + 18, it.y + 30, { size: 24, weight: 800, color: NAMES[m.from] || C.hud });
+      if (m.deleted) { rr(c, x + 16, it.y + 42, bw - 32, 290, 12); c.fillStyle = '#18212b'; c.fill(); txt(c, 'Bu mesaj silindi', x + bw / 2, it.y + 190, { size: 28, weight: 600, color: C.muted, align: 'center' }); }
+      else drawPhotoScene(c, x + 16, it.y + 42, bw - 32, 290);
+      txt(c, m.deleted ? '' : `HAHA  ×${S.laughs}`, x + 18, it.y + it.h - 16, { size: 26, weight: 800, color: '#ffcf5e' });
+      return;
+    }
+    c.font = `600 29px ${F.body}`;
+    const w = Math.min(maxW, Math.max(m.me ? 0 : 140, ...it.ls.map(l => c.measureText(l).width)) + pad * 2);
+    const x = m.me ? W - 30 - w : 30;
+    rr(c, x, it.y, w, it.h, 22); c.fillStyle = m.me ? C.me : C.them; c.fill();
+    let ty = it.y + 42;
+    if (!m.me) { txt(c, m.from, x + pad, it.y + 30, { size: 23, weight: 800, color: NAMES[m.from] || C.hud }); ty += 28; }
+    it.ls.forEach((l, i) => txt(c, l, x + pad, ty + i * lh, { size: 29, weight: 600 }));
+  });
+  c.restore();
+}
+async function say(from, text, { typing = 700, type = 'text', me = false } = {}) {
+  const at = posOf(0);
+  if (!me) { S.typing = from; redraw(phoneEl); await wait(typing); S.typing = null; }
+  S.chat.push({ from, text, type, me });
+  if (me) Sfx.send(at); else Sfx.pop(at);
+  redraw(phoneEl); await wait(380);
+}
+function showPhone() {
+  const g = group(0);
+  phoneEl = makePanel(g, { w: 1.5, h: 1.66, ppm: 470, pos: [0, 1.76, 0], draw: drawPhone });
+  return g;
+}
+
+/* ---------- classmates with speech bubbles ---------- */
+const MATES = [
+  { n: 'Arda', x: -1.9, z: -2.2, shirt: '#c7442e' }, { n: 'Ece', x: 1.9, z: -2.0, shirt: '#2a9d8f' },
+  { n: 'Can', x: -2.7, z: -0.2, shirt: '#6a4c9c' }, { n: 'Zeynep', x: 2.7, z: 0.3, shirt: '#d65a8a' },
+  { n: 'Emir', x: 1.8, z: 2.3, shirt: '#5b8a3a' }, { n: 'Selin', x: -0.2, z: 2.7, shirt: '#3d7be0' }
+];
+const bubbles = {};
+let denizHead = null, denizPhone = null;
+function drawMateBubble(c, W, H, p) {
+  const st = p.state.mode;
+  if (!st) return;
+  const good = st === 'good', tone = good ? C.safe : '#ffcf5e';
+  rr(c, 4, 4, W - 8, H - 26, 24); c.fillStyle = good ? '#173a2a' : '#3a2f12'; c.fill(); c.lineWidth = 4; c.strokeStyle = tone; c.stroke();
+  c.beginPath(); c.moveTo(W / 2 - 14, H - 24); c.lineTo(W / 2, H - 4); c.lineTo(W / 2 + 14, H - 24); c.fillStyle = tone; c.fill();
+  txt(c, good ? 'Haklısın, silelim' : 'HAHAHA', W / 2, (H - 22) / 2 + 3, { size: good ? 30 : 40, weight: 800, font: good ? F.body : F.disp, color: tone, align: 'center', base: 'middle' });
+}
+function figure(w, x, z, shirt, { deniz = false } = {}) {
+  const yaw = Math.atan2(x, -z) * 180 / Math.PI;
+  const g = prim(w, 'a-entity', { position: `${x} 0 ${z}` });
+  prim(g, 'a-box', { width: .9, height: .05, depth: .55, position: '0 .72 -.42', material: 'color:#c9a77a; roughness:.7' });
+  [[-.4, -.62], [.4, -.62], [-.4, -.22], [.4, -.22]].forEach(([dx, dz]) => prim(g, 'a-box', { width: .04, height: .7, depth: .04, position: `${dx} .35 ${dz}`, material: 'color:#7a7f86' }));
+  prim(g, 'a-box', { width: .42, height: .05, depth: .4, position: '0 .45 .05', material: 'color:#3a5a7a' });
+  prim(g, 'a-box', { width: .42, height: .5, depth: .04, position: '0 .72 .25', material: 'color:#3a5a7a' });
+  prim(g, 'a-cylinder', { radius: .17, height: .52, position: '0 .76 0', material: `color:${shirt}; flatShading:true` });
+  const head = prim(g, 'a-entity', { position: deniz ? '0 1.06 -.06' : '0 1.14 -.02', rotation: deniz ? '28 0 0' : '12 0 0' });
+  prim(head, 'a-sphere', { radius: .14, 'segments-width': 12, 'segments-height': 9, material: 'color:#e2b48c; flatShading:true' });
+  prim(head, 'a-sphere', { radius: .148, 'theta-length': 80, position: '0 .02 0', 'segments-width': 12, 'segments-height': 6, material: `color:${deniz ? '#2a1a10' : ['#3a2618', '#1a1a1a', '#6a4020', '#c08a40'][Math.abs(Math.round(x * 3)) % 4]}; flatShading:true; side:double` });
+  [-.05, .05].forEach(ex => prim(head, 'a-sphere', { radius: .018, position: `${ex} .01 -.13`, material: 'shader:flat; color:#2a1a10' }));
+  prim(head, 'a-box', { width: .06, height: .012, depth: .01, position: '0 -.06 -.135', material: 'shader:flat; color:#8a4a3a' });
+  prim(g, 'a-box', { width: .07, height: .12, depth: .015, position: '0 .95 -.24', rotation: '-50 0 0', material: 'shader:flat; color:#9fd2ff' });
+  return { g, head, yaw };
+}
+function buildClass(scene) {
+  const w = document.getElementById('world');
+  prim(w, 'a-plane', { width: 10, height: 10, rotation: '-90 0 0', material: 'color:#c9b896; roughness:.9' });
+  for (let i = -5; i <= 5; i++) { prim(w, 'a-plane', { width: .012, height: 10, rotation: '-90 0 0', position: `${i * .8} .002 0`, material: 'shader:flat; color:#ad9c7a' }); prim(w, 'a-plane', { width: 10, height: .012, rotation: '-90 0 0', position: `0 .002 ${i * .8}`, material: 'shader:flat; color:#ad9c7a' }); }
+  const wall = 'color:#e8e4d4; roughness:1';
+  prim(w, 'a-box', { width: 10, height: 3.2, depth: .1, position: '0 1.6 -4.3', material: wall });
+  prim(w, 'a-box', { width: 10, height: 3.2, depth: .1, position: '0 1.6 4.3', material: wall });
+  prim(w, 'a-box', { width: .1, height: 3.2, depth: 10, position: '-4.3 1.6 0', material: wall });
+  prim(w, 'a-box', { width: .1, height: 3.2, depth: 10, position: '4.3 1.6 0', material: wall });
+  prim(w, 'a-box', { width: 10, height: .9, depth: .12, position: '0 .45 -4.24', material: 'color:#9db7a8' });
+  prim(w, 'a-plane', { width: 10, height: 10, rotation: '90 0 0', position: '0 3.2 0', material: 'color:#f4f1e8' });
+  [[-2, -1.5], [2, -1.5], [-2, 1.5], [2, 1.5]].forEach(([x, z]) => prim(w, 'a-box', { width: 1.2, height: .04, depth: .3, position: `${x} 3.17 ${z}`, material: 'shader:flat; color:#fffbe8' }));
+  // board on the front wall
+  makePanel(w, { w: 3.4, h: 1.3, ppm: 260, pos: [0, 1.85, -4.22], fade: false, top: false, draw: (c, W, H) => {
+    c.fillStyle = '#8a6a45'; c.fillRect(0, 0, W, H); c.fillStyle = '#2f4a3a'; c.fillRect(14, 14, W - 28, H - 28);
+    txt(c, 'TENEFFÜS', W / 2, 140, { size: 96, weight: 700, font: F.disp, color: 'rgba(240,240,230,.85)', align: 'center' });
+    txt(c, '11 Kasım · 3. ders: Türkçe', W / 2, 220, { size: 34, weight: 600, color: 'rgba(240,240,230,.7)', align: 'center' });
+  } });
+  // windows on the right wall
+  [-2.4, 0, 2.4].forEach(z => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.2), new THREE.MeshBasicMaterial({ color: '#bfe0f5', fog: false }));
+    m.position.set(4.24, 1.9, z); m.rotation.y = -Math.PI / 2; scene.object3D.add(m);
+    prim(w, 'a-box', { width: .06, height: 1.26, depth: .06, position: `4.22 1.9 ${z}`, material: 'color:#f4f1e8' });
+    prim(w, 'a-box', { width: .06, height: .06, depth: 1.56, position: `4.22 1.9 ${z}`, material: 'color:#f4f1e8' });
+    prim(w, 'a-sphere', { radius: .35, position: `4.6 1.55 ${z + .3}`, material: 'color:#4f8a4a; flatShading:true' });
+  });
+  // notice board on the left wall
+  prim(w, 'a-box', { width: .05, height: 1.0, depth: 1.8, position: '-4.24 1.75 -1.5', material: 'color:#b58a5a' });
+  ['#f2c230', '#ff9ac4', '#9fd2ff', '#b6e39a'].forEach((col, i) => prim(w, 'a-plane', { width: .3, height: .3, position: `-4.21 ${1.9 - (i % 2) * .4} ${-2.1 + i * .38}`, rotation: '0 90 0', material: `shader:flat; color:${col}` }));
+  // own desk
+  prim(w, 'a-box', { width: .9, height: .05, depth: .5, position: '0 .72 -.7', material: 'color:#c9a77a; roughness:.7' });
+  [[-.4, -.5], [.4, -.5], [-.4, -.9], [.4, -.9]].forEach(([x, z]) => prim(w, 'a-box', { width: .04, height: .7, depth: .04, position: `${x} .35 ${z}`, material: 'color:#7a7f86' }));
+  prim(w, 'a-box', { width: .3, height: .03, depth: .22, position: '-.2 .76 -.7', rotation: '0 8 0', material: 'color:#e0533d' });
+  // classmates
+  const f = document.getElementById('fixed');
+  MATES.forEach(m => {
+    const fg = figure(w, m.x, m.z, m.shirt);
+    const R = Math.hypot(m.x, m.z), p = P(fg.yaw, 1.62, R - .15);
+    bubbles[m.n] = makePanel(f, { w: .56, h: .24, ppm: 500, pos: p.pos, rot: p.rot, draw: drawMateBubble, fade: false, state: { mode: null } });
+  });
+  const dz = figure(w, -2.0, 2.3, '#7a8a9a', { deniz: true });
+  denizHead = dz.head;
+}
+function setBubbles(mode, at = true) {
+  Object.entries(bubbles).forEach(([n, el], i) => setTimeout(() => {
+    el.components.panel.state.mode = mode; redraw(el);
+    if (mode) { const p = el.object3D.position.toArray(); if (mode === 'laugh') laugh(p); else Sfx.pop(p); }
+  }, at ? i * 260 : 0));
+}
+
+/* ---------- Deniz's own screen ---------- */
+function drawDeniz(c, W, H, p) {
+  frame(c, W, H, { accent: p.state.good ? C.safe : '#7a8a9a' });
+  txt(c, 'DENİZ\'İN TELEFONU', 36, 60, { size: 28, weight: 700, font: F.disp, color: C.muted });
+  let y = 100;
+  (p.state.notes || []).forEach(n => {
+    rr(c, 28, y, W - 56, 54, 14); c.fillStyle = n.good ? '#173a2a' : '#18212b'; c.fill();
+    txt(c, n.from, 48, y + 36, { size: 25, weight: 800, color: n.good ? C.safe : (NAMES[n.from] || C.hud) });
+    c.font = `800 25px ${F.body}`; const nw = c.measureText(n.from).width;
+    let t = n.text; c.font = `600 25px ${F.body}`; while (c.measureText(t).width > W - 110 - nw && t.length > 4) t = t.slice(0, -2); if (t !== n.text) t = t.trim() + '…';
+    txt(c, t, 60 + nw, y + 36, { size: 25, weight: 600 });
+    y += 64;
+  });
+  if (p.state.caption) { rr(c, 28, H - 110, W - 56, 82, 14); c.fillStyle = 'rgba(242,194,48,.14)'; c.fill(); wrap(c, p.state.caption, 50, H - 76, W - 100, 32, { size: 26, weight: 700, color: C.hud }); }
+}
+async function denizScreen(notes, caption, { good = false } = {}) {
+  const g = group(DIR.denizPanel, 2.0);
+  const at = posOf(DIR.deniz, 1.1, 3.0);
+  const el = makePanel(g, { w: 1.15, h: 1.2, ppm: 520, pos: [0, 2.02, 0], draw: drawDeniz, state: { notes: [], good } });
+  await el.ready;
+  guide(DIR.denizPanel);
+  await waitForLook(DIR.denizPanel, { within: 34, timeout: 7000 }); guide(null);
+  for (const n of notes) { el.components.panel.state.notes.push(n); redraw(el); Sfx.pop(at); await wait(n.good ? 900 : 520); }
+  if (good) tween(900, k => { denizHead.object3D.rotation.x = THREE.MathUtils.degToRad(28 - 28 * k); denizHead.object3D.position.y = 1.06 + .08 * k; });
+  await wait(500);
+  el.components.panel.state.caption = caption; redraw(el);
+  return g;
+}
+
+/* ---------- flow ---------- */
+function resetWorld() {
+  Object.assign(S, { score: 0, badges: new Set(), chat: [], typing: null, laughs: 0, found: new Set(), saved: 0, mood: 'laugh' });
+  setBubbles(null, false); guide(null);
+  denizHead.object3D.rotation.x = THREE.MathUtils.degToRad(28); denizHead.object3D.position.y = 1.06;
+  fx.splice(0).forEach(el => el.parentNode && el.parentNode.removeChild(el));
+}
+const fx = [];
+async function fadeAll() {
+  const ps = [...document.getElementById('ui').querySelectorAll('.pnl')].map(el => el.components.panel).filter(Boolean);
+  await tween(200, k => ps.forEach(p => p.mat.opacity = 1 - k));
+  [...document.getElementById('ui').children].forEach(el => el.parentNode && el.parentNode.removeChild(el));
+  phoneEl = null;
+}
+function nextBtn(g, label, fn, y = .9) {
+  setTimeout(() => makePanel(g, { w: 1.1, h: .24, pos: [0, y, .02], draw: drawAction(label), onClick: async () => { await fadeAll(); fn(); } }), 900);
+}
+
+async function startGame() {
+  const run = ++S.run;
+  await fadeAll(); resetWorld();
+  await wait(1500); if (run !== S.run) return;
+  Sfx.buzz(posOf(0)); showPhone(); guide(0);
+  await wait(500);
+  await say('Selin', 'Yarın Türkçe ödevi var mıydı?', { typing: 600 });
+  await say('Emir', 'Var, 3 sayfa okuma', { typing: 600 });
+  await say('Arda', 'Asıl şuna bakın :D', { typing: 900 });
+  S.chat.push({ from: 'Arda', type: 'photo' }); Sfx.pop(posOf(0)); redraw(phoneEl);
+  await wait(700); if (run !== S.run) return;
+  setBubbles('laugh');
+  const iv = setInterval(() => { if (run !== S.run || S.mood !== 'laugh' || !phoneEl) return clearInterval(iv); S.laughs += 1 + Math.floor(Math.random() * 3); redraw(phoneEl); }, 350);
+  await say('Ece', 'HAHAHA yüzüne bak', { typing: 600 });
+  await say('Can', 'Kaydettim bunu :D', { typing: 500 });
+  await say('Zeynep', 'Hahaha Deniz ne yapmış', { typing: 600 });
+  if (run !== S.run) return;
+  const g = phoneEl.parentNode;
+  makePanel(g, { w: 2.1, h: .13, pos: [0, .86, .04], draw: drawBanner('SINIFA SOR', 'Sen bu grupta olsan ne yapardın?') });
+  [['A', 'Ben de HAHA yazarım, herkes yazıyor', () => d1('A')], ['B', 'Hiçbir şey yazmam', () => d1('B')], ['C', '"Bu hoş değil, silelim" yazar, Deniz\'e özelden yazarım', () => d1('C')]]
+    .forEach(([l, t, fn], i) => makePanel(g, { w: .7, h: .34, pos: [(i - 1) * .74, .6, .06], draw: drawChoice(l, t), onClick: fn }));
+}
+
+async function d1(ch) {
+  const g = phoneEl.parentNode; lock(g);
+  [...g.querySelectorAll('.pnl')].forEach(el => { if (el !== phoneEl) tween(200, k => el.components.panel.mat.opacity = 1 - k).then(() => el.parentNode && el.parentNode.removeChild(el)); });
+  if (ch === 'A') {
+    await say('Sen', 'HAHAHA', { me: true });
+    await wait(500); await fadeAll();
+    const r = await denizScreen([
+      { from: 'Arda', text: 'bir fotoğraf gönderdi' }, { from: 'Ece', text: 'HAHAHA yüzüne bak' }, { from: 'Can', text: 'Kaydettim bunu :D' },
+      { from: 'Zeynep', text: 'Hahaha Deniz ne yapmış' }, { from: 'Sen', text: 'HAHAHA' }, { from: '+38', text: 'yeni mesaj' }
+    ], 'Ekranın öbür tarafında da biri var. Her "HAHA" Deniz\'e bir kez daha geliyor.');
+    Sfx.bad(posOf(DIR.deniz, 1.1, 3));
+    makePanel(r, { w: .95, h: .24, pos: [0, 1.17, .02], draw: drawAction('ANLADIM'), onClick: async () => { await fadeAll(); spread(); } });
+  } else if (ch === 'B') {
+    await wait(400); await fadeAll();
+    S.score += 40;
+    const r = await denizScreen([
+      { from: 'Arda', text: 'bir fotoğraf gönderdi' }, { from: 'Ece', text: 'HAHAHA yüzüne bak' }, { from: 'Can', text: 'Kaydettim bunu :D' }, { from: '+40', text: 'yeni mesaj' }
+    ], 'Katılmaman iyiydi (+40). Ama kimse bir şey demeyince Deniz herkesin güldüğünü sandı.');
+    makePanel(r, { w: .95, h: .24, pos: [0, 1.17, .02], draw: drawAction('DEVAM'), onClick: async () => { await fadeAll(); spread(); } });
+  } else {
+    S.mood = 'good';
+    await say('Sen', 'Arkadaşlar bu hoş değil. Deniz de bu grupta, silelim lütfen.', { me: true });
+    await say('Zeynep', 'Haklısın ya, kusura bakma Deniz', { typing: 900 });
+    setBubbles('good');
+    await say('Arda', 'Tamam sildim. Özür dilerim Deniz', { typing: 900 });
+    const ph = S.chat.find(m => m.type === 'photo'); if (ph) ph.deleted = true; redraw(phoneEl);
+    S.score += 100; S.badges.add('cesur');
+    await wait(900); await fadeAll();
+    const r = await denizScreen([
+      { from: 'Zeynep', text: 'Haklısın, kusura bakma Deniz' }, { from: 'Arda', text: 'Tamam sildim. Özür dilerim' },
+      { from: 'Sen (özel)', text: 'İyi misin? Yanındayım', good: true }, { from: 'Deniz', text: 'Teşekkürler, iyi ki varsın', good: true }
+    ], 'Bir kişinin cesareti grubun havasını değiştirdi. Rozet: CESUR SES +100', { good: true });
+    Sfx.badge(posOf(DIR.deniz, 1.1, 3));
+    makePanel(r, { w: .95, h: .24, pos: [0, 1.17, .02], draw: drawAction('DEVAM'), onClick: async () => { await fadeAll(); spread(); } });
+  }
+}
+
+async function spread() {
+  setBubbles(null, false); guide(0);
+  const g = group(0);
+  makePanel(g, { w: 2.2, h: .14, pos: [0, 2.62, -.04], draw: drawBanner(S.mood === 'good' ? 'FOTOĞRAF SİLİNDİ AMA...' : 'O GECE...', 'Fotoğraf başka yerlere de gitti', C.danger) });
+  const src = new THREE.Vector3(...posOf(0, 1.75, 2.4));
+  const spots = [[-150, 1.95], [-105, 2.3], [-62, 1.75], [62, 1.75], [105, 2.3], [150, 1.95], [180, 2.1], [-30, 2.45], [30, 2.45]];
+  const fl = document.getElementById('fixed');
+  const counter = makePanel(g, { w: 1.2, h: .5, ppm: 500, pos: [0, 1.7, 0], draw: (c, W, H, p) => {
+    frame(c, W, H, { accent: C.danger });
+    txt(c, 'KAYDEDİLDİ', W / 2, 74, { size: 40, weight: 700, font: F.disp, color: C.muted, align: 'center' });
+    txt(c, `${p.state.n || 0} KEZ`, W / 2, 182, { size: 96, weight: 700, font: F.disp, color: C.danger, align: 'center' });
+  }, state: { n: 0 } });
+  await counter.ready;
+  for (let i = 0; i < spots.length; i++) {
+    const [deg, y] = spots[i], p = P(deg, y, 2.9), end = new THREE.Vector3(...p.pos);
+    const card = makePanel(fl, { w: .5, h: .4, ppm: 500, pos: src.toArray(), rot: p.rot, draw: (c, W, H) => {
+      rr(c, 4, 4, W - 8, H - 8, 12); c.fillStyle = '#18212b'; c.fill(); c.lineWidth = 3; c.strokeStyle = C.danger; c.stroke();
+      drawPhotoScene(c, 14, 14, W - 28, (W - 28) * .7);
+      txt(c, ['Ekran görüntüsü', 'Başka gruba atıldı', 'Story\'de paylaşıldı'][i % 3], W / 2, H - 16, { size: 22, weight: 800, color: '#ffb4a8', align: 'center' });
+    } });
+    fx.push(card); Sfx.whoosh({ at: p.pos, vol: .07 });
+    const s = src.clone(); tween(1000, k => card.object3D.position.lerpVectors(s, end, k), easeInOut);
+    counter.components.panel.state.n = Math.round((i + 1) / spots.length * 23); redraw(counter);
+    await wait(320);
+  }
+  await wait(700);
+  makePanel(g, { w: 1.9, h: .16, pos: [0, 1.32, .02], draw: drawBanner('İNTERNETE GİDEN GERİ GELMEZ', 'Silinse bile kopyaları kalır', C.hud) });
+  await wait(1400);
+  makePanel(g, { w: 2.1, h: .13, pos: [0, 1.1, .04], draw: drawBanner('SINIFA SOR', 'Fotoğraf hâlâ dolaşıyor. Şimdi ne yaparsın?') });
+  [['A', 'Ekran görüntüsü alıp öğretmene ya da aileme gösteririm', () => d2('A')], ['B', 'Ben de başka arkadaşıma atarım', () => d2('B')], ['C', 'Hiçbir şey yapmam, nasılsa unutulur', () => d2('C')]]
+    .forEach(([l, t, fn], i) => makePanel(g, { w: .7, h: .34, pos: [(i - 1) * .74, .84, .06], draw: drawChoice(l, t), onClick: fn }));
+}
+
+async function d2(ch) {
+  const items = fx.splice(0);
+  tween(500, k => items.forEach(el => { const p = el.components.panel; if (p) p.mat.opacity = 1 - k; })).then(() => items.forEach(el => el.parentNode && el.parentNode.removeChild(el)));
+  await fadeAll();
+  const r = group(0);
+  const R = {
+    A: { kind: 'shield', tone: C.safe, title: 'Arkadaş kalkanı!', body: 'Zorbalığı yetişkine göstermek ispiyonculuk değil, korumaktır. Ekran görüntüsü kanıttır. Öğretmen fotoğrafın yayılmasını durdurabilir.', badge: 'ROZET: ARKADAŞ KALKANI · +100', pts: 100 },
+    B: { kind: 'warn', tone: C.danger, title: 'Zinciri uzattın', body: 'Fotoğrafı atan herkes zorbalığa ortak olur. Gülmek de, paylaşmak da bir tavırdır. Zinciri kıran sen ol.', pts: 0 },
+    C: { kind: 'warn', tone: '#f2a900', title: 'Unutulmayabilir', body: 'İnternette dolaşan fotoğraf kendiliğinden kaybolmaz. Deniz için bir yetişkine söylemek fark yaratır.', badge: '+30 PUAN', pts: 30 }
+  }[ch];
+  S.score += R.pts; if (ch === 'A') { S.badges.add('kalkan'); Sfx.badge(posOf(0)); } else Sfx.bad(posOf(0));
+  makePanel(r, { w: 1.9, h: 1.0, pos: [0, 1.62, 0], draw: drawResult(R) });
+  nextBtn(r, 'FOTOĞRAFA YAKINDAN BAK', clues);
+}
+
+function drawLegend(c, W, H, p) {
+  frame(c, W, H, { accent: '#ff3b30' });
+  txt(c, 'DEDEKTİF GÖREVİ', 36, 62, { size: 30, weight: 700, font: F.disp, color: C.muted });
+  txt(c, `${S.found.size} / 3 İPUCU`, 36, 118, { size: 54, weight: 700, font: F.disp, color: S.found.size === 3 ? C.safe : C.text });
+  if (S.found.size < 3 && !p.state.all) wrap(c, 'Fotoğrafta Deniz hakkında bilgi veren yerleri bul.', 36, 164, W - 72, 32, { size: 25, weight: 600, color: C.hud });
+  let y = 236;
+  CLUES.forEach(m => {
+    const got = S.found.has(m.n), show = got || p.state.all;
+    c.beginPath(); c.arc(58, y + 10, 22, 0, Math.PI * 2); c.fillStyle = got ? '#ff3b30' : (show ? '#8a5048' : '#3a4440'); c.fill();
+    txt(c, show ? String(m.n) : '?', 58, y + 12, { size: 28, weight: 700, font: F.disp, color: '#fff', align: 'center', base: 'middle' });
+    if (show) { txt(c, m.title, 96, y + 20, { size: 28, weight: 800 }); y = wrap(c, m.body, 96, y + 56, W - 130, 32, { size: 24, weight: 400, color: C.sand }) + 44; }
+    else { txt(c, 'Henüz bulunmadı', 96, y + 20, { size: 27, weight: 600, color: '#5d6872' }); y += 80; }
+  });
+  if (S.found.size === 3 || p.state.all) {
+    rr(c, 28, H - 112, W - 56, 86, 12); c.fillStyle = 'rgba(242,194,48,.14)'; c.fill();
+    wrap(c, 'Komik bir fotoğraf bile Deniz\'in nerede yaşadığını ve okuduğunu söyledi.', 50, H - 78, W - 100, 32, { size: 24, weight: 700, color: C.hud });
+  }
+}
+function clues() {
+  guide(0);
+  const g = group(0);
+  makePanel(g, { w: 2.6, h: .2, pos: [0, 2.58, -.06], draw: drawBanner('DİJİTAL AYAK İZİ', 'Bu fotoğraf Deniz hakkında ne anlatıyor?') });
+  const PW = 1.5, PH = 1.1, ppm = 500, ox = 16, oy = 16, iw = PW * ppm - 32, ih = PH * ppm - 32;
+  const photo = makePanel(g, { w: PW, h: PH, ppm, pos: [-.72, 1.75, 0], rot: 8, draw: (c, W, H) => { rr(c, 0, 0, W, H, 14); c.fillStyle = '#f4f1e8'; c.fill(); drawPhotoScene(c, ox, oy, iw, ih, { marks: S.found }); }, onReady: () => addHot() });
+  const legend = makePanel(g, { w: 1.2, h: 1.5, ppm: 520, pos: [.74, 1.75, 0], rot: -8, draw: drawLegend, state: { all: false } });
+  let finished = false, giveBtn = null;
+  const finish = () => {
+    if (finished) return; finished = true;
+    if (S.found.size === 3) { S.badges.add('goz'); Sfx.badge(); }
+    legend.components.panel.state.all = true; redraw(legend);
+    photo.components.panel.draw((c, W, H) => { rr(c, 0, 0, W, H, 14); c.fillStyle = '#f4f1e8'; c.fill(); drawPhotoScene(c, ox, oy, iw, ih, { marks: S.found, all: true }); });
+    [...g.querySelectorAll('.hot')].forEach(h => h.parentNode.removeChild(h));
+    if (giveBtn && giveBtn.parentNode) giveBtn.parentNode.removeChild(giveBtn);
+    setTimeout(() => makePanel(g, { w: 1.0, h: .24, pos: [0, .8, .1], draw: drawAction('DEVAM'), onClick: async () => { await fadeAll(); postTest(); } }), 700);
+  };
+  function addHot() {
+    const sx = iw / 600, sy = ih / 420;
+    CLUES.forEach(cl => {
+      const [bx, by, bw, bh] = cl.rect, px = ox + bx * sx, py = oy + by * sy, pw = bw * sx, ph = bh * sy;
+      const hot = prim(photo, 'a-plane', { width: pw / ppm, height: ph / ppm, position: `${(px + pw / 2) / ppm - PW / 2} ${PH / 2 - (py + ph / 2) / ppm} .006`, material: 'shader:flat; color:#f2c230; transparent:true; opacity:0; depthWrite:false; depthTest:false' });
+      hot.object3D.renderOrder = 11;
+      hot.classList.add('clickable', 'hot');
+      hot.addEventListener('mouseenter', () => { if (hot.classList.contains('clickable')) { hot.setAttribute('material', 'opacity', .25); Sfx.hover(); } });
+      hot.addEventListener('mouseleave', () => hot.setAttribute('material', 'opacity', 0));
+      hot.addEventListener('click', () => {
+        if (!hot.classList.contains('clickable')) return;
+        hot.classList.remove('clickable'); hot.setAttribute('material', 'opacity', 0);
+        S.found.add(cl.n); S.score += 25; Sfx.tone(660 + cl.n * 110, .2, { vol: .12, type: 'triangle' });
+        photo.components.panel.draw((c, W, H) => { rr(c, 0, 0, W, H, 14); c.fillStyle = '#f4f1e8'; c.fill(); drawPhotoScene(c, ox, oy, iw, ih, { marks: S.found }); });
+        redraw(legend); if (S.found.size === 3) finish();
+      });
+    });
+  }
+  setTimeout(() => { if (!finished) giveBtn = makePanel(g, { w: 1.1, h: .22, pos: [0, .8, .1], draw: drawAction('BULAMADIM, GÖSTER', false), onClick: finish }); }, 9000);
+}
+
+/* ---------- would you post it? ---------- */
+const POSTS = [
+  { t: 'Okul önünde formayla selfie', ok: false, why: 'Okulun adı ve forma görünüyor.' },
+  { t: 'Kedim uyuyor', ok: true, why: 'Kimse hakkında bilgi vermiyor.' },
+  { t: '"Evdeyim!" + canlı konum', ok: false, why: 'Evinin yerini herkese söylüyor.' }
+];
+function drawPost(i) {
+  return (c, W, H, p) => {
+    const hv = p.hover;
+    rr(c, 4, 4, W - 8, H - 8, 22); c.fillStyle = hv ? '#1d2a38' : '#141c25'; c.fill(); c.lineWidth = hv ? 6 : 3; c.strokeStyle = hv ? C.hud : C.line; c.stroke();
+    const ix = 22, iy = 22, iw = W - 44, ih = H * .64;
+    c.save(); rr(c, ix, iy, iw, ih, 14); c.clip();
+    if (i === 0) {
+      c.fillStyle = '#9fc4e0'; c.fillRect(ix, iy, iw, ih); c.fillStyle = '#c9b896'; c.fillRect(ix, iy + ih * .62, iw, ih);
+      c.fillStyle = '#8a6a45'; c.fillRect(ix + 20, iy + 30, iw - 40, 70); txt(c, 'ATAÇ ORTAOKULU', ix + iw / 2, iy + 76, { size: 30, weight: 800, color: '#f4f1e8', align: 'center' });
+      c.beginPath(); c.arc(ix + iw / 2, iy + ih * .62, 62, 0, Math.PI * 2); c.fillStyle = '#e2b48c'; c.fill();
+      c.fillStyle = '#2d3f66'; c.fillRect(ix + iw / 2 - 80, iy + ih * .8, 160, 120);
+      c.beginPath(); c.arc(ix + iw / 2 - 20, iy + ih * .6, 7, 0, Math.PI * 2); c.arc(ix + iw / 2 + 20, iy + ih * .6, 7, 0, Math.PI * 2); c.fillStyle = '#2a1a10'; c.fill();
+    } else if (i === 1) {
+      c.fillStyle = '#f0e2c8'; c.fillRect(ix, iy, iw, ih); c.fillStyle = '#7a4a6a'; rr(c, ix + 20, iy + ih * .45, iw - 40, ih * .5, 20); c.fill();
+      c.fillStyle = '#f2a03a'; c.beginPath(); c.ellipse(ix + iw / 2, iy + ih * .5, 90, 46, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(ix + iw / 2 + 70, iy + ih * .44, 34, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.moveTo(ix + iw / 2 + 50, iy + ih * .4); c.lineTo(ix + iw / 2 + 58, iy + ih * .3); c.lineTo(ix + iw / 2 + 70, iy + ih * .38); c.moveTo(ix + iw / 2 + 80, iy + ih * .38); c.lineTo(ix + iw / 2 + 92, iy + ih * .3); c.lineTo(ix + iw / 2 + 98, iy + ih * .42); c.fill();
+      c.strokeStyle = '#5a3a1a'; c.lineWidth = 3; c.beginPath(); c.arc(ix + iw / 2 + 60, iy + ih * .44, 6, 0, Math.PI); c.stroke(); c.beginPath(); c.arc(ix + iw / 2 + 82, iy + ih * .44, 6, 0, Math.PI); c.stroke();
+      txt(c, 'z z z', ix + iw / 2 + 110, iy + ih * .28, { size: 30, weight: 800, color: '#7a4a6a' });
+    } else {
+      const g = c.createLinearGradient(0, iy, 0, iy + ih); g.addColorStop(0, '#7b3fe4'); g.addColorStop(1, '#e6392a'); c.fillStyle = g; c.fillRect(ix, iy, iw, ih);
+      txt(c, 'Evdeyim!', ix + iw / 2, iy + ih * .38, { size: 58, weight: 800, color: '#fff', align: 'center' });
+      rr(c, ix + 30, iy + ih * .55, iw - 60, 74, 37); c.fillStyle = '#fff'; c.fill();
+      c.fillStyle = '#e6392a'; c.beginPath(); c.arc(ix + 76, iy + ih * .55 + 30, 16, Math.PI, 0); c.lineTo(ix + 76, iy + ih * .55 + 62); c.closePath(); c.fill();
+      txt(c, 'Lale Sk. No:17 · Canlı', ix + 104, iy + ih * .55 + 47, { size: 25, weight: 800, color: '#141a20' });
+    }
+    c.restore();
+    wrap(c, POSTS[i].t, W / 2, ih + 72, W - 40, 34, { size: 29, weight: 800, align: 'center' });
+    if (p.state.reveal !== undefined) {
+      const ok = POSTS[i].ok, tone = ok ? C.safe : C.danger;
+      rr(c, 18, H - 104, W - 36, 86, 12); c.fillStyle = ok ? '#173a2a' : '#3a1a16'; c.fill(); c.lineWidth = 3; c.strokeStyle = tone; c.stroke();
+      wrap(c, (ok ? 'Paylaşılabilir. ' : 'Paylaşma. ') + POSTS[i].why, W / 2, H - 68, W - 64, 30, { size: 23, weight: 700, color: tone, align: 'center' });
+    }
+  };
+}
+function postTest() {
+  guide(0);
+  const g = group(0);
+  makePanel(g, { w: 2.3, h: .14, pos: [0, 2.6, -.04], draw: drawBanner('SIRA SENDE', 'Hangisini paylaşmak güvenli?') });
+  const cards = [];
+  const pick = i => {
+    lock(g);
+    cards.forEach(el => { el.components.panel.state.reveal = true; redraw(el); });
+    if (POSTS[i].ok) { S.score += 75; S.badges.add('iz'); Sfx.badge(); } else Sfx.bad();
+    makePanel(g, { w: 2.3, h: .2, pos: [0, .9, .06], draw: drawBanner(POSTS[i].ok ? 'DOĞRU! +75' : 'KEDİ GÜVENLİYDİ', '"Büyükannem de görse sorun olur mu?" diye sor', POSTS[i].ok ? C.safe : C.hud) });
+    setTimeout(() => makePanel(g, { w: 1.0, h: .24, pos: [0, .62, .08], draw: drawAction('GÖREVİ BİTİR'), onClick: async () => { await fadeAll(); end(); } }), 1200);
+  };
+  POSTS.forEach((pp, i) => cards.push(makePanel(g, { w: .72, h: 1.08, ppm: 500, pos: [(i - 1) * .78, 1.72, 0], rot: (1 - i) * 6, draw: drawPost(i), onClick: () => pick(i), state: {} })));
+}
+
+const BADGES = [
+  { id: 'cesur', n: 'Cesur Ses', kind: 'check', tone: C.safe },
+  { id: 'kalkan', n: 'Arkadaş Kalkanı', kind: 'shield', tone: C.link },
+  { id: 'goz', n: 'Keskin Göz', kind: 'warn', tone: C.hud },
+  { id: 'iz', n: 'Ayak İzi', kind: 'lock', tone: '#ff8a5e' }
+];
+function drawEnd(c, W, H) {
+  frame(c, W, H);
+  txt(c, 'GÖREV TAMAMLANDI', 46, 84, { size: 40, weight: 700, font: F.disp, color: C.hud });
+  const sw = txt(c, String(S.score), 46, 230, { size: 140, weight: 700, font: F.disp });
+  txt(c, '/ 350 PUAN', 62 + sw, 230, { size: 34, weight: 700, font: F.disp, color: C.muted });
+  BADGES.forEach((b, i) => {
+    const x = 76 + i * 128, y = 330, got = S.badges.has(b.id);
+    if (got) icon(c, b.kind, x, y, 44, b.tone);
+    else { c.beginPath(); c.arc(x, y, 44, 0, Math.PI * 2); c.lineWidth = 3; c.setLineDash([8, 8]); c.strokeStyle = '#4a5a66'; c.stroke(); c.setLineDash([]); }
+    wrap(c, b.n, x, y + 76, 120, 22, { size: 19, weight: 700, color: got ? C.text : '#5d6872', align: 'center' });
+  });
+  c.fillStyle = C.line; c.fillRect(545, 50, 3, 410);
+  txt(c, 'AKILDA KALSIN', 584, 84, { size: 30, weight: 700, font: F.disp, color: C.muted });
+  const rules = ['Gülmek de paylaşmak da bir tavırdır.', 'Zorbalığı görünce ekran görüntüsü al, yetişkine göster.', 'Fotoğraftaki gizli bilgilere bak.', 'İnternete giden geri gelmez.'];
+  let y = 134;
+  rules.forEach((r, i) => { txt(c, String(i + 1), 584, y + 6, { size: 40, weight: 700, font: F.disp, color: C.hud }); y = wrap(c, r, 628, y, W - 672, 36, { size: 27, weight: 700 }) + 50; });
+  rr(c, 46, H - 104, W - 92, 64, 12); c.fillStyle = 'rgba(255,255,255,.05)'; c.fill();
+  txt(c, 'Sunucuya geçiş: "Siber zorbalık neden bu kadar acıtır?"', 70, H - 72, { size: 25, weight: 600, color: C.sand, base: 'middle' });
+}
+function end() {
+  guide(0);
+  if (S.score >= 250) Sfx.badge(); else Sfx.good();
+  const g = group(0);
+  makePanel(g, { w: 2.1, h: 1.3, ppm: 520, pos: [0, 1.66, 0], draw: drawEnd });
+  setTimeout(() => makePanel(g, { w: .95, h: .24, pos: [0, .82, .05], draw: drawAction('TEKRAR OYNA'), onClick: () => startGame() }), 600);
+}
+
+/* ---------- guide arrow ---------- */
+let guideEl;
+function guide(deg) { if (guideEl && guideEl.components.panel) guideEl.components.panel.state.target = deg; }
+function drawGuide(c, W, H, p) {
+  const d = p.state.diff || 0, back = Math.abs(d) > 120, right = d > 0;
+  rr(c, 4, 4, W - 8, H - 8, H / 2 - 4); c.fillStyle = 'rgba(16,22,30,.9)'; c.fill(); c.lineWidth = 4; c.strokeStyle = C.hud; c.stroke();
+  const label = back ? 'ARKANA DÖN' : (right ? 'SAĞINA BAK' : 'SOLUNA BAK');
+  txt(c, label, W / 2 + (right ? -20 : 20), H / 2 + 2, { size: 36, weight: 700, font: F.disp, color: C.hud, align: 'center', base: 'middle' });
+  c.fillStyle = C.hud; const ax = right ? W - 46 : 46, s = right ? 1 : -1;
+  c.beginPath(); c.moveTo(ax + s * 18, H / 2); c.lineTo(ax - s * 10, H / 2 - 20); c.lineTo(ax - s * 10, H / 2 + 20); c.closePath(); c.fill();
+}
+AFRAME.registerComponent('guide-tick', {
+  tick() {
+    if (!guideEl || !guideEl.components.panel) return;
+    const p = guideEl.components.panel, t = p.state.target;
+    const show = t !== null && t !== undefined && Math.abs(angDiff(t, lookYaw())) > 38;
+    guideEl.object3D.visible = show;
+    if (!show) return;
+    const d = angDiff(t, lookYaw()), side = d > 0 ? 1 : -1;
+    if (side !== p.state.side || (Math.abs(d) > 120) !== p.state.back) { p.state.side = side; p.state.back = Math.abs(d) > 120; p.state.diff = d; p.redraw(); }
+    guideEl.object3D.position.x = side * .16;
+  }
+});
+
+/* ---------- boot ---------- */
+window.addEventListener('DOMContentLoaded', () => {
+  const scene = document.querySelector('a-scene');
+  const $ = id => document.getElementById(id);
+  const status = $('vrStatus');
+  async function fontsReady() {
+    try { await Promise.race([Promise.all(["700 40px 'Chakra Petch'", "600 40px 'Chakra Petch'", "600 40px 'Inter'", "800 40px 'Inter'", "400 40px 'Inter'"].map(f => document.fonts.load(f))), wait(3000)]); } catch (_) {}
+  }
+  const ready = new Promise(res => { if (scene.hasLoaded) res(); else scene.addEventListener('loaded', res); }).then(fontsReady).then(() => {
+    buildClass(scene);
+    guideEl = makePanel($('cam'), { w: .6, h: .12, pos: [0, -.3, -1.1], draw: drawGuide, fade: false, state: { target: null }, onReady: el => { el.object3D.renderOrder = 999; el.object3D.visible = false; } });
+  });
+  scene.addEventListener('enter-vr', () => {
+    setTimeout(() => {
+      const v = new THREE.Vector3(); scene.camera.getWorldPosition(v);
+      $('stage').object3D.position.y = Math.max(-.6, Math.min(.3, v.y - 1.6));
+    }, 900);
+  });
+  scene.addEventListener('exit-vr', () => { $('stage').object3D.position.y = 0; $('ctrl').hidden = false; });
+  window.addEventListener('wheel', e => {
+    if (!$('start').hidden) return;
+    const cam = $('cam'); const f = Math.max(38, Math.min(80, (cam.getAttribute('camera').fov || 72) + Math.sign(e.deltaY) * 4));
+    cam.setAttribute('camera', 'fov', f);
+  }, { passive: true });
+  if (navigator.xr && navigator.xr.isSessionSupported) {
+    navigator.xr.isSessionSupported('immersive-vr').then(ok => {
+      $('btnVR').disabled = !ok;
+      status.textContent = ok ? 'Bu cihaz VR destekliyor. Gözlükte başlatabilirsiniz.' : 'Bu cihazda VR yok. Ekranda oynayın ya da sayfayı Quest tarayıcısında açın.';
+    }).catch(() => { status.textContent = 'VR desteği okunamadı. Ekranda oynayabilirsiniz.'; });
+  } else status.textContent = 'Bu tarayıcıda VR yok. Ekranda oynayın ya da sayfayı Quest tarayıcısında açın.';
+  async function begin(vr) {
+    Sfx.init(); await ready;
+    if (vr) { try { await scene.enterVR(); } catch (e) { status.textContent = 'VR bu sayfada açılamadı. Oyunu Quest tarayıcısında kendi adresinden açın ya da ekranda oynayın.'; return; } }
+    $('start').hidden = true; $('ctrl').hidden = vr; $('hint').hidden = vr;
+    if (!vr) setTimeout(() => $('hint').hidden = true, 9000);
+    startGame();
+  }
+  $('btnVR').addEventListener('click', () => begin(true));
+  $('btnScreen').addEventListener('click', () => begin(false));
+  $('btnRestart').addEventListener('click', () => startGame());
+  $('btnSound').addEventListener('click', e => { Sfx.setOn(!Sfx.on); e.currentTarget.textContent = Sfx.on ? 'Ses: Açık' : 'Ses: Kapalı'; });
+});
+</script>
+
+<a-scene renderer="colorManagement: true; antialias: true; foveationLevel: 1; logarithmicDepthBuffer: false" xr-mode-ui="enabled: false"
+         background="color: #3a3a34" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .clickable; far: 20" ear guide-tick>
+  <a-entity light="type: hemisphere; color: #fffaf0; groundColor: #7a6a5a; intensity: 1.15"></a-entity>
+  <a-entity light="type: point; color: #fff6e0; intensity: 0.6; distance: 9" position="0 3 0"></a-entity>
+  <a-entity light="type: directional; color: #ffcf9e; intensity: 0.45" position="3 2 1.5"></a-entity>
+  <a-entity id="world"></a-entity>
+  <a-entity id="stage"><a-entity id="fixed"></a-entity><a-entity id="ui"></a-entity></a-entity>
+  <a-entity id="rig">
+    <a-entity id="cam" camera="fov: 72; near: 0.05; far: 100" position="0 1.6 0" look-controls="pointerLockEnabled: false; magicWindowTrackingEnabled: false" wasd-controls="enabled: false"></a-entity>
+    <a-entity laser-controls="hand: left" raycaster="objects: .clickable; far: 10; lineColor: #f2c230; lineOpacity: 0.85"></a-entity>
+    <a-entity laser-controls="hand: right" raycaster="objects: .clickable; far: 10; lineColor: #f2c230; lineOpacity: 0.85"></a-entity>
+  </a-entity>
+</a-scene>
+
+</body>
+</html>
