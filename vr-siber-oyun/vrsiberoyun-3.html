@@ -425,8 +425,8 @@ function drawPhone(c, W, H) {
   rr(c, 4, 4, W - 8, H - 8, 40); c.fillStyle = '#0c1117'; c.fill(); c.lineWidth = 6; c.strokeStyle = '#3a4654'; c.stroke();
   rr(c, 18, 18, W - 36, 100, 24); c.fillStyle = '#18212b'; c.fill();
   c.beginPath(); c.arc(76, 68, 34, 0, Math.PI * 2); c.fillStyle = '#e8b923'; c.fill();
-  txt(c, '7B', 76, 70, { size: 30, weight: 700, font: F.disp, color: '#10161e', align: 'center', base: 'middle' });
-  txt(c, '7-B Sınıf Grubu', 126, 60, { size: 34, weight: 800 });
+  txt(c, '6B', 76, 70, { size: 30, weight: 700, font: F.disp, color: '#10161e', align: 'center', base: 'middle' });
+  txt(c, '6-B Sınıf Grubu', 126, 60, { size: 34, weight: 800 });
   txt(c, S.typing ? `${S.typing} yazıyor...` : '28 kişi · Deniz de bu grupta', 126, 96, { size: 23, weight: 600, color: S.typing ? C.hud : C.muted });
   if (S.saved) { rr(c, W - 230, 40, 196, 52, 26); c.fillStyle = C.dangerDim; c.fill(); txt(c, `Kaydeden: ${S.saved}`, W - 132, 67, { size: 24, weight: 800, color: '#fff', align: 'center', base: 'middle' }); }
   const maxW = W * .74, pad = 20, lh = 36, items = [];
@@ -599,8 +599,8 @@ async function fadeAll() {
   [...document.getElementById('ui').children].forEach(el => el.parentNode && el.parentNode.removeChild(el));
   phoneEl = null;
 }
-function nextBtn(g, label, fn, y = .9) {
-  setTimeout(() => makePanel(g, { w: 1.1, h: .24, pos: [0, y, .02], draw: drawAction(label), onClick: async () => { await fadeAll(); fn(); } }), 900);
+function nextBtn(g, label, fn, y = .9, delay = 3500) {
+  setTimeout(() => makePanel(g, { w: 1.1, h: .24, pos: [0, y, .02], draw: drawAction(label), onClick: async () => { await fadeAll(); fn(); } }), delay);
 }
 
 async function startGame() {
@@ -637,14 +637,14 @@ async function d1(ch) {
       { from: 'Zeynep', text: 'Hahaha Deniz ne yapmış' }, { from: 'Sen', text: 'HAHAHA' }, { from: '+38', text: 'yeni mesaj' }
     ], 'Ekranın öbür tarafında da biri var. Her "HAHA" Deniz\'e bir kez daha geliyor.');
     Sfx.bad(posOf(DIR.deniz, 1.1, 3));
-    makePanel(r, { w: .95, h: .24, pos: [0, 1.17, .02], draw: drawAction('ANLADIM'), onClick: async () => { await fadeAll(); spread(); } });
+    setTimeout(() => makePanel(r, { w: .95, h: .24, pos: [0, 1.17, .02], draw: drawAction('ANLADIM'), onClick: async () => { await fadeAll(); spread(); } }), 3500);
   } else if (ch === 'B') {
     await wait(400); await fadeAll();
     S.score += 40;
     const r = await denizScreen([
       { from: 'Arda', text: 'bir fotoğraf gönderdi' }, { from: 'Ece', text: 'HAHAHA yüzüne bak' }, { from: 'Can', text: 'Kaydettim bunu :D' }, { from: '+40', text: 'yeni mesaj' }
     ], 'Katılmaman iyiydi (+40). Ama kimse bir şey demeyince Deniz herkesin güldüğünü sandı.');
-    makePanel(r, { w: .95, h: .24, pos: [0, 1.17, .02], draw: drawAction('DEVAM'), onClick: async () => { await fadeAll(); spread(); } });
+    setTimeout(() => makePanel(r, { w: .95, h: .24, pos: [0, 1.17, .02], draw: drawAction('DEVAM'), onClick: async () => { await fadeAll(); spread(); } }), 3500);
   } else {
     S.mood = 'good';
     await say('Sen', 'Arkadaşlar bu hoş değil. Deniz de bu grupta, silelim lütfen.', { me: true });
@@ -659,7 +659,7 @@ async function d1(ch) {
       { from: 'Sen (özel)', text: 'İyi misin? Yanındayım', good: true }, { from: 'Deniz', text: 'Teşekkürler, iyi ki varsın', good: true }
     ], 'Bir kişinin cesareti grubun havasını değiştirdi. Rozet: CESUR SES +100', { good: true });
     Sfx.badge(posOf(DIR.deniz, 1.1, 3));
-    makePanel(r, { w: .95, h: .24, pos: [0, 1.17, .02], draw: drawAction('DEVAM'), onClick: async () => { await fadeAll(); spread(); } });
+    setTimeout(() => makePanel(r, { w: .95, h: .24, pos: [0, 1.17, .02], draw: drawAction('DEVAM'), onClick: async () => { await fadeAll(); spread(); } }), 3500);
   }
 }
 
@@ -817,7 +817,7 @@ function postTest() {
     lock(g);
     cards.forEach(el => { el.components.panel.state.reveal = true; redraw(el); });
     if (POSTS[i].ok) { S.score += 75; S.badges.add('iz'); Sfx.badge(); } else Sfx.bad();
-    makePanel(g, { w: 2.3, h: .2, pos: [0, .9, .06], draw: drawBanner(POSTS[i].ok ? 'DOĞRU! +75' : 'KEDİ GÜVENLİYDİ', '"Büyükannem de görse sorun olur mu?" diye sor', POSTS[i].ok ? C.safe : C.hud) });
+    makePanel(g, { w: 2.3, h: .2, pos: [0, .9, .06], draw: drawBanner(POSTS[i].ok ? 'DOĞRU! +75' : 'KEDİ GÜVENLİYDİ', '"Bunu herkes görse, birinin canı yanar mı?" diye sor', POSTS[i].ok ? C.safe : C.hud) });
     setTimeout(() => makePanel(g, { w: 1.0, h: .24, pos: [0, .62, .08], draw: drawAction('GÖREVİ BİTİR'), onClick: async () => { await fadeAll(); end(); } }), 1200);
   };
   POSTS.forEach((pp, i) => cards.push(makePanel(g, { w: .72, h: 1.08, ppm: 500, pos: [(i - 1) * .78, 1.72, 0], rot: (1 - i) * 6, draw: drawPost(i), onClick: () => pick(i), state: {} })));
@@ -850,10 +850,36 @@ function drawEnd(c, W, H) {
 }
 function end() {
   guide(0);
-  if (S.score >= 250) Sfx.badge(); else Sfx.good();
-  const g = group(0);
-  makePanel(g, { w: 2.1, h: 1.3, ppm: 520, pos: [0, 1.66, 0], draw: drawEnd });
-  setTimeout(() => makePanel(g, { w: .95, h: .24, pos: [0, .82, .05], draw: drawAction('TEKRAR OYNA'), onClick: () => startGame() }), 600);
+  Sfx.good();
+  const sg = group(0);
+  const RULES = [
+    ['İzinsiz fotoğraf paylaşma.', 'Başkasının fotoğrafını paylaşmak zorbalıktır.'],
+    ['Zorbalık gördüğünde sessiz kalma.', 'Ekran görüntüsü al ve bir yetişkine göster.'],
+    ['Paylaşmadan önce düşün: birinin canı yanar mı?', 'İnternete giden içerik bir daha geri gelmez.']
+  ];
+  makePanel(sg, { w: 2.2, h: 1.4, ppm: 500, pos: [0, 1.72, 0], draw: (c, W, H) => {
+    frame(c, W, H);
+    txt(c, 'BU SENARYODAN 3 ALTIN KURAL', W / 2, 68, { size: 34, weight: 700, font: F.disp, color: C.hud, align: 'center' });
+    RULES.forEach(([rule, detail], i) => {
+      const y = 140 + i * 170;
+      rr(c, 40, y, W - 80, 140, 16); c.fillStyle = 'rgba(255,255,255,.04)'; c.fill();
+      c.fillStyle = C.hud; c.beginPath(); c.arc(90, y + 70, 28, 0, Math.PI * 2); c.fill();
+      txt(c, String(i + 1), 90, y + 72, { size: 32, weight: 700, font: F.disp, color: '#0c1117', align: 'center', base: 'middle' });
+      txt(c, rule, 136, y + 42, { size: 28, weight: 700, color: '#fff' });
+      wrap(c, detail, 136, y + 82, W - 200, 32, { size: 24, weight: 600, color: C.sand });
+    });
+  } });
+  setTimeout(() => makePanel(sg, { w: 1.0, h: .24, pos: [0, .78, .02], draw: drawAction('PUANLARIMI GÖR'), onClick: async () => {
+    await tween(400, k => [...sg.children].forEach(el => { const p = el.components && el.components.panel; if (p) p.mat.opacity = 1 - k; }));
+    if (sg.parentNode) sg.parentNode.removeChild(sg);
+    if (S.score >= 250) Sfx.badge(); else Sfx.good();
+    const g = group(0);
+    makePanel(g, { w: 2.1, h: 1.3, ppm: 520, pos: [0, 1.66, 0], draw: drawEnd });
+    setTimeout(() => {
+      makePanel(g, { w: .95, h: .24, pos: [-.52, .82, .05], draw: drawAction('TEKRAR OYNA'), onClick: () => startGame() });
+      makePanel(g, { w: .95, h: .24, pos: [.52, .82, .05], draw: drawAction('OYUNDAN ÇIK'), onClick: () => { window.location.href = 'index.html'; } });
+    }, 600);
+  } }), 3000);
 }
 
 /* ---------- guide arrow ---------- */
